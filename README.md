@@ -42,6 +42,8 @@ The assistant cannot do these for you: install Unreal Engine 5.8 and Blender 4.3
 
 Needs Windows, Blender 4.3 and Unreal Engine 5.8, see [Requirements](#requirements).
 
+**No Tripo account, or just want to try it?** [samples/male1](samples/male1/README.md) is a ready-made bald head and portrait. Skip step 1 and use its `config.sample.json` as your config.
+
 1. **Make the bald head model by hand** on the Tripo Studio website, from one portrait: [docs/stage0_tripo_images.md](docs/stage0_tripo_images.md). This step is not automated.
 2. Copy `config.example.json` to `config.json`. Set `paths` and `input.obj` (the head model); set `input.portrait` to your portrait.
 3. Check your setup before you spend any time:
@@ -95,7 +97,7 @@ Everything here is off by default. The bottom row of the pictures above uses non
 Tested end to end on two heads, one female and one male.
 
 - The female head was run again from a clean clone of this repository in both setups, with the stock hair (768 s) and with one AnyHair groom (968 s). Every stage passed and the walk test moved the character about 29 m.
-- The male head was run from `look` to `snapshot` on the final code, not from a clean clone.
+- The male head was run from `look` to `snapshot` on the final code. The sample in `samples/male1/` (the same head, no beard) was then run end to end from a clean copy of this repository: every stage passed in 930 s with the stock hair, and the walk test moved the character 28.8 m.
 - Likeness is good for the face features. The head is about 12% narrower than the photo on the male test head; that comes from the Tripo model, not from the MetaHuman fit.
 - Eye, skin, eyebrow and hair color are read from the photo by the `look` stage (tested on one portrait).
 
@@ -103,8 +105,8 @@ Tested end to end on two heads, one female and one male.
 
 This is an independent project. It is not made, endorsed or supported by Epic Games or Tripo. MetaHuman and Unreal Engine are trademarks of Epic Games; Tripo is a trademark of its owner. The names are used only to say what the scripts work with.
 
-No Epic, MetaHuman or Tripo assets are included. Only use portraits you have the right to use: your own face, an AI-generated face, or someone who gave consent. MetaHuman and Tripo have their own terms; read them before you publish a character.
+No Epic or MetaHuman assets are included. The only content from a third-party service is the sample head in `samples/male1/`, an AI-generated mesh made with Tripo Studio (terms in its README). Only use portraits you have the right to use: your own face, an AI-generated face, or someone who gave consent. MetaHuman and Tripo have their own terms; read them before you publish a character.
 
 ## License
 
-MIT (see `LICENSE`). It covers the scripts and documents in this repository only. Unreal Engine, MetaHuman and Tripo are under their own terms; nothing of theirs is included. A few lines in `scripts/ue/ue_build.py` follow Epic's example script `example_add_grooms.py` (noted in a comment there).
+MIT (see `LICENSE`). It covers the scripts and documents in this repository and the AI-generated sample files in `samples/`. Unreal Engine, MetaHuman and Tripo are under their own terms; nothing of Epic's is included, and the sample head was made with Tripo Studio under its terms. A few lines in `scripts/ue/ue_build.py` follow Epic's example script `example_add_grooms.py` (noted in a comment there).

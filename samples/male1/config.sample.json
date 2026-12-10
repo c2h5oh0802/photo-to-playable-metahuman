@@ -1,0 +1,27 @@
+{
+  "name": "SampleMale1",
+  "asset_root": "/Game/MHPipe",
+  "paths": {
+    "ue_editor": "C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe",
+    "ue_project": "C:/Projects/MyGame/MyGame.uproject",
+    "blender": "C:/Program Files/Blender Foundation/Blender 4.3/blender.exe",
+    "work_dir": "work"
+  },
+  "input": {
+    "obj": "head.obj",
+    "portrait": "portrait.png",
+    "portrait_bald": "portrait_bald.png",
+    "target_faces": 100000
+  },
+  "conform": {
+    "body_constraints": { "Masculine/Feminine": -1.5, "Height": 178.0 }
+  },
+  "grooms": {
+    "eyebrows": "WI_Eyebrows_M_Thick",
+    "eyelashes": "WI_Eyelashes_L_ThickCurl",
+    "hair": "WI_Hair_S_SlickBack",
+    "beard": "",
+    "mustache": "",
+    "peachfuzz": ""
+  }
+}
