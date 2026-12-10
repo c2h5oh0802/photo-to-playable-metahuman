@@ -36,7 +36,7 @@ Then ask for a playable character from your portrait; the assistant reads `SKILL
 Read https://github.com/c2h5oh0802/photo-to-playable-metahuman (README.md and SKILL.md), clone it, and help me turn my portrait into a playable MetaHuman. Walk me through stage 0 (the bald head model on Tripo Studio) first, then check my setup with run.py --check before running anything.
 ```
 
-The assistant cannot do these for you: install Unreal Engine 5.8 and Blender 4.3, sign in to your Epic and Tripo Studio accounts, and make the bald head model on the Tripo website (stage 0). Only Claude Code has been tried; other assistants can read `SKILL.md` as plain instructions, but that is untested.
+The assistant cannot do these for you: install Unreal Engine 5.8 and Blender 4.3, sign in to your Epic account (and Tripo Studio, if you use it), and make the bald head model on the generator's website (stage 0). Only Claude Code has been tried; other assistants can read `SKILL.md` as plain instructions, but that is untested.
 
 ## Quick start
 
@@ -44,7 +44,7 @@ Needs Windows, Blender 4.3 and Unreal Engine 5.8, see [Requirements](#requiremen
 
 **No Tripo account, or just want to try it?** [samples/male1](samples/male1/README.md) is a ready-made bald head and portrait. Skip step 1 and use its `config.sample.json` as your config.
 
-1. **Make the bald head model by hand** on the Tripo Studio website, from one portrait: [docs/stage0_tripo_images.md](docs/stage0_tripo_images.md). This step is not automated.
+1. **Make the bald head model by hand** from one portrait. The documented way is the Tripo Studio website: [docs/stage0_tripo_images.md](docs/stage0_tripo_images.md); another generator also works if the head meets [this list](#using-a-different-3d-generator). This step is not automated.
 2. Copy `config.example.json` to `config.json`. Set `paths` and `input.obj` (the head model); set `input.portrait` to your portrait.
 3. Check your setup before you spend any time:
 
@@ -73,9 +73,20 @@ The scripted stages took about 13 minutes with stock hair and about 16 minutes w
 
 `python run.py config.json --from rig` starts at a stage, `--resume` skips finished ones, `--dry-run` only prints the commands.
 
+## Using a different 3D generator
+
+Tripo Studio is what the author used and documented, but nothing in the scripts needs it. Any image-to-3D service should do, if the head model you get meets this list. **Only Tripo has been tried.**
+
+- **Format:** OBJ. The `prep` stage reads OBJ only; convert other formats in Blender first. Use the usual OBJ orientation (Y up, face toward +Z; it ends up facing -Y in Blender, which `bl_measure.py` assumes).
+- **Content:** a bald head and neck, eyebrows kept, no eyelashes (the stage 0 checklist says why), no clothes or shoulders.
+- **Texture:** UVs and a material with a base color image. It is used for two things: an unlit front render that Unreal's face tracker finds the landmarks on, and the skin tone read by the `look` stage. A delit (albedo) texture is best. Baked shadows or lighting make the skin sample come out wrong (see the comment in `scripts/ue/ue_look.py`).
+- **Size:** any face count; `prep` reduces it to `input.target_faces`.
+
+After `export`, look at `<work_dir>/<name>/mh/portrait.png` before you go on. If the face is not a clean, front-facing, evenly lit render, the later stages have nothing good to work with.
+
 ## Requirements
 
-Windows; Python 3.8+ (standard library only); Blender 4.3; Unreal Engine 5.8 with the MetaHuman Character plugin, its optional Core Data content and the Third Person template content; an Epic account for the MetaHuman cloud auto-rig and textures; a Tripo Studio account. `python run.py config.json --check` verifies paths, plugins and template content.
+Windows; Python 3.8+ (standard library only); Blender 4.3; Unreal Engine 5.8 with the MetaHuman Character plugin, its optional Core Data content and the Third Person template content; an Epic account for the MetaHuman cloud auto-rig and textures; a Tripo Studio account, or another [3D generator](#using-a-different-3d-generator) that gives you a suitable head model. `python run.py config.json --check` verifies paths, plugins and template content.
 
 ## Optional extras
 
