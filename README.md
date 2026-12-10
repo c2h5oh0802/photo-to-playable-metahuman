@@ -24,8 +24,12 @@ This is an independent project. It is not made, endorsed or supported by Epic Ga
 
 No Epic, MetaHuman or Tripo assets are included. Only use portraits you have the right to use: your own face, an AI-generated face, or someone who gave consent. MetaHuman and Tripo have their own terms; read them before you publish a character.
 
+## Optional: your own hair
+
+The default is Epic's stock hair. If you made a groom yourself (for example with AnyHair), the `hair` stage can import it; the placement numbers have to be tuned by eye. See `docs/optional_custom_hair.md`.
+
 ## Status
 
-Tested end to end on two heads (one female, one male); each full run took about 12 minutes. Likeness is good for the face features; the head is about 12% narrower than the photo on the male test head, and that comes from the Tripo model, not from the MetaHuman fit. Eye, skin, eyebrow and hair color are read from the photo by the `look` stage (tested on one portrait); the hairstyle and eyebrow shape are picked from Epic's stock list by you or your AI assistant.
+Tested end to end on two heads (one female, one male). The female head was run again from a clean clone of this repository in both setups, with the stock hair (768 s) and with one AnyHair groom (968 s): every stage passed and the walk test moved the character about 29 m. The male head was run from `look` to `snapshot` on the final code, not from a clean clone. Likeness is good for the face features; the head is about 12% narrower than the photo on the male test head, and that comes from the Tripo model, not from the MetaHuman fit. Eye, skin, eyebrow and hair color are read from the photo by the `look` stage (tested on one portrait); the hairstyle and eyebrow shape are picked from Epic's stock list by you or your AI assistant.
 
 License: MIT (see `LICENSE`). It covers the scripts and documents in this repository only. Unreal Engine, MetaHuman and Tripo are under their own terms; nothing of theirs is included. A few lines in `scripts/ue/ue_build.py` follow Epic's example script `example_add_grooms.py` (noted in a comment there).
