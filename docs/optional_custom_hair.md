@@ -37,7 +37,7 @@ That took 406 s in the test below (hair 86, retarget 33, nocr 28, headscale 27, 
 
 ## What was tested
 
-One run from a clean clone of this repository, on the author's female test head with one AnyHair groom (an uncut long style, black, with bangs): every stage passed in 968 s, the walk test moved the character 2879 cm, and the hair follows the head in the pictures. The values used were:
+One run from a clean clone of this repository, on the author's female test head with one AnyHair groom (a long black style with bangs): every stage passed in 968 s, the walk test moved the character 2879 cm, the verify stage reports the hair attached to the Body's `head` bone, and the pictures show the hair in place (still pictures: they do not show it moving). The values used were:
 
 ```json
 "hair": { "xf": [-0.35, -5.12, 113.99, 90, 0.523] },
