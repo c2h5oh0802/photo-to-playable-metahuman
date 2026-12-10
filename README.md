@@ -18,6 +18,26 @@ The top row uses extras that are **not part of this repository**: strand hair ma
 
 It is written to be driven by an AI coding assistant (`SKILL.md` is a Claude Code skill), but it is plain Python: `python run.py config.json`.
 
+## Use it with an AI assistant
+
+This works with an AI coding assistant that can run commands on your own Windows machine, such as Claude Code. A chat-only AI can explain the steps but cannot run them.
+
+**As a Claude Code skill.** Put this folder where Claude Code looks for personal skills:
+
+```powershell
+git clone https://github.com/c2h5oh0802/photo-to-playable-metahuman $HOME\.claude\skills\photo-to-playable-metahuman
+```
+
+Then ask for a playable character from your portrait; the assistant reads `SKILL.md` and walks you through it.
+
+**Or just paste this** to your assistant, in any folder:
+
+```text
+Read https://github.com/c2h5oh0802/photo-to-playable-metahuman (README.md and SKILL.md), clone it, and help me turn my portrait into a playable MetaHuman. Walk me through stage 0 (the bald head model on Tripo Studio) first, then check my setup with run.py --check before running anything.
+```
+
+The assistant cannot do these for you: install Unreal Engine 5.8 and Blender 4.3, sign in to your Epic and Tripo Studio accounts, and make the bald head model on the Tripo website (stage 0). Only Claude Code has been tried; other assistants can read `SKILL.md` as plain instructions, but that is untested.
+
 ## Quick start
 
 Needs Windows, Blender 4.3 and Unreal Engine 5.8, see [Requirements](#requirements).
