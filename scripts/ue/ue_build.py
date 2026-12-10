@@ -12,7 +12,7 @@ CHAR, ROOT, CN = P["char_path"], P["build_root"], P["char_name"]  # a separate b
 lk = cfg.get("look", {})
 gr = cfg.get("grooms", {"eyebrows": "WI_Eyebrows_M_SlightArch", "eyelashes": "WI_Eyelashes_L_ThickCurl", "hair": "WI_Hair_M_BobBangs"})  # optional extra keys: beard, mustache, peachfuzz (e.g. "WI_Beard_S_Stubble")
 # defaults = the "natural" look of the lab character #75n (values of run_75n.sh build)
-LK = dict(skin_u=0.40, skin_v=0.47, iris_u=0.30, iris_v=0.95, iris2_u=0.42, iris2_v=0.78, iris_sat=1.0, limbal=0.82, cornea=0.18, vascularity=0.15,
+LK = dict(makeup="natural", skin_u=0.40, skin_v=0.47, iris_u=0.30, iris_v=0.95, iris2_u=0.42, iris2_v=0.78, iris_sat=1.0, limbal=0.82, cornea=0.18, vascularity=0.15,
           eye_makeup="THIN_LINER", eye_color=[0.010, 0.007, 0.006], eye_opacity=1.0,
           blush=0.5, lip_color=[0.38, 0.125, 0.125], lip_opacity=0.7, lip_rough=0.2)
 # precedence: built-in defaults < values read from the photo by the look stage (<work>/look.json) < values set in the config
@@ -59,13 +59,16 @@ try:
             if LK["vascularity"] is not None: eye.sclera.vascularity_intensity = LK["vascularity"]  # red veins in the sclera
         sub.commit_eyes_settings(ch, es); L("natural eyes committed")
         ms = unreal.MetaHumanCharacterMakeupSettings()
-        ms.foundation.apply_foundation = True; ms.foundation.color = unreal.LinearColor(0.80, 0.55, 0.48, 1.0); ms.foundation.intensity = 0.25; ms.foundation.concealer = 0.4; ms.foundation.roughness = 0.5
-        ms.eyes.type = getattr(unreal.MetaHumanCharacterEyeMakeupType, LK["eye_makeup"])
-        ms.eyes.primary_color = unreal.LinearColor(*LK["eye_color"], 1.0); ms.eyes.secondary_color = unreal.LinearColor(0.02, 0.012, 0.01, 1.0)
-        ms.eyes.opacity = LK["eye_opacity"]; ms.eyes.roughness = 0.7; ms.eyes.metalness = 0.0
-        ms.blush.type = unreal.MetaHumanCharacterBlushMakeupType.HIGH_CURVE; ms.blush.color = unreal.LinearColor(0.30, 0.07, 0.09, 1.0); ms.blush.intensity = LK["blush"]; ms.blush.roughness = 0.6
-        ms.lips.type = unreal.MetaHumanCharacterLipsMakeupType.NATURAL; ms.lips.color = unreal.LinearColor(*LK["lip_color"], 1.0); ms.lips.opacity = LK["lip_opacity"]; ms.lips.roughness = LK["lip_rough"]; ms.lips.metalness = 0.0
-        sub.commit_makeup_settings(ch, ms); L(f"natural makeup committed: eyes {ms.eyes.type} lips {ms.lips.type} blush {ms.blush.type} skin u={ss.skin.u} v={ss.skin.v}")
+        if LK["makeup"] == "natural":  # the look of the female test head: foundation, thin liner, blush, soft pink lips (set below)
+            ms.foundation.apply_foundation = True; ms.foundation.color = unreal.LinearColor(0.80, 0.55, 0.48, 1.0); ms.foundation.intensity = 0.25; ms.foundation.concealer = 0.4; ms.foundation.roughness = 0.5
+            ms.eyes.type = getattr(unreal.MetaHumanCharacterEyeMakeupType, LK["eye_makeup"])
+            ms.eyes.primary_color = unreal.LinearColor(*LK["eye_color"], 1.0); ms.eyes.secondary_color = unreal.LinearColor(0.02, 0.012, 0.01, 1.0)
+            ms.eyes.opacity = LK["eye_opacity"]; ms.eyes.roughness = 0.7; ms.eyes.metalness = 0.0
+            ms.blush.type = unreal.MetaHumanCharacterBlushMakeupType.HIGH_CURVE; ms.blush.color = unreal.LinearColor(0.30, 0.07, 0.09, 1.0); ms.blush.intensity = LK["blush"]; ms.blush.roughness = 0.6
+            ms.lips.type = unreal.MetaHumanCharacterLipsMakeupType.NATURAL; ms.lips.color = unreal.LinearColor(*LK["lip_color"], 1.0); ms.lips.opacity = LK["lip_opacity"]; ms.lips.roughness = LK["lip_rough"]; ms.lips.metalness = 0.0
+        elif LK["makeup"] != "none":  # "none" keeps Epic's default settings: no foundation, no eye, blush or lip makeup
+            raise RuntimeError(f'look.makeup must be "natural" or "none", got {LK["makeup"]!r}')
+        sub.commit_makeup_settings(ch, ms); L(f"makeup committed ({LK['makeup']}): eyes {ms.eyes.type} lips {ms.lips.type} blush {ms.blush.type} skin u={ss.skin.u} v={ss.skin.v}")
         t0 = time.time(); sub.commit_skin_settings(ch, ss); L(f"skin committed u={ss.skin.u} v={ss.skin.v} in {time.time()-t0:.1f}s")
         tr = unreal.MetaHumanCharacterTextureRequestParams(); tr.blocking = True; tr.report_progress = False
         t0 = time.time(); r = sub.request_texture_sources(ch, tr); L(f"textures returned {r} in {time.time()-t0:.1f}s")

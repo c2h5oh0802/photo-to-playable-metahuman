@@ -33,7 +33,7 @@
     "peachfuzz": ""
   },
   "look": {
-    "_comment": "OPTIONAL overrides. Leave this empty to use the values the look stage reads from input.portrait (iris, skin, brows, hair color); without a portrait the built-in defaults apply. Keys: skin_u, skin_v, iris_u, iris_v, iris2_u, iris2_v (0..1 positions in Epic's color pickers), iris_sat, limbal, cornea, vascularity, eye_makeup (e.g. THIN_LINER), eye_color [r,g,b], eye_opacity, blush, lip_color [r,g,b], lip_opacity, lip_rough, hair_params / brow_params ({hairMelanin, hairRedness, WhiteAmount})"
+    "_comment": "OPTIONAL overrides. Leave this empty to use the values the look stage reads from input.portrait (iris, skin, brows, hair color); without a portrait the built-in defaults apply. Keys: makeup ('natural', the default: foundation, thin eye liner, blush, soft pink lips; or 'none': Epic's default, no makeup at all, for example for a male character), skin_u, skin_v, iris_u, iris_v, iris2_u, iris2_v (0..1 positions in Epic's color pickers), iris_sat, limbal, cornea, vascularity, eye_makeup (e.g. THIN_LINER), eye_color [r,g,b], eye_opacity, blush, lip_color [r,g,b], lip_opacity, lip_rough, hair_params / brow_params ({hairMelanin, hairRedness, WhiteAmount})"
   },
   "timeouts_min": {
     "prep": 10,
