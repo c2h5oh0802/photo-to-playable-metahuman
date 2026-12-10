@@ -1,0 +1,31 @@
+# photo-to-playable-metahuman
+
+Scripts that turn one photo of a face into a **playable Unreal Engine 5.8 MetaHuman character** (Third Person template): fit a MetaHuman to a bald head 3D model, auto-rig it, build it with stock hair, retarget the template's locomotion, verify it by playing headless, and take pictures to judge by eye.
+
+Written to be driven by an AI coding assistant (see `SKILL.md`, a Claude Code skill), but plain Python: `python run.py config.json`.
+
+## Not supported: facial hair
+
+**The pipeline does not read or reproduce a beard or mustache from the portrait.** You can add one of Epic's stock beards by config (`grooms.beard`, for example `WI_Beard_S_Stubble`), but it is not matched to the portrait, and a portrait with a full beard has not been tried. Use a clean-shaven portrait, or have the beard removed in stage 0. Details: `SKILL.md`, "Known limitations".
+
+## How it goes
+
+1. **Stage 0, by hand:** portrait -> bald front image + side image -> bald head 3D model on the Tripo Studio website (your account, your credits). `docs/stage0_tripo_images.md`.
+2. **`run.py`:** `prep, measure, export` (Blender 4.3), then `conform, rig, look, build, hair, retarget, nocr, headscale, playable, verify, snapshot` (headless UE 5.8).
+3. Look at `<work_dir>/<name>/shots/`. Open the test level `/Game/MHPipe/<name>/Play/L_<name>_Play` in the editor to play it.
+
+## Requirements
+
+Windows; Python 3.8+ (standard library only); Blender 4.3; Unreal Engine 5.8 with the MetaHuman Character plugin, its optional Core Data content and the Third Person template content; an Epic account for the MetaHuman cloud auto-rig and textures; a Tripo Studio account. `python run.py config.json --check` verifies paths, plugins and template content before you spend time.
+
+## Rights
+
+This is an independent project. It is not made, endorsed or supported by Epic Games or Tripo. MetaHuman and Unreal Engine are trademarks of Epic Games; Tripo is a trademark of its owner. The names are used only to say what the scripts work with.
+
+No Epic, MetaHuman or Tripo assets are included. Only use portraits you have the right to use: your own face, an AI-generated face, or someone who gave consent. MetaHuman and Tripo have their own terms; read them before you publish a character.
+
+## Status
+
+Tested end to end on two heads (one female, one male); each full run took about 12 minutes. Likeness is good for the face features; the head is about 12% narrower than the photo on the male test head, and that comes from the Tripo model, not from the MetaHuman fit. Eye, skin, eyebrow and hair color are read from the photo by the `look` stage (tested on one portrait); the hairstyle and eyebrow shape are picked from Epic's stock list by you or your AI assistant.
+
+License: MIT (see `LICENSE`). It covers the scripts and documents in this repository only. Unreal Engine, MetaHuman and Tripo are under their own terms; nothing of theirs is included. A few lines in `scripts/ue/ue_build.py` follow Epic's example script `example_add_grooms.py` (noted in a comment there).

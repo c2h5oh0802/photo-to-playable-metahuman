@@ -1,0 +1,54 @@
+---
+name: photo-to-playable-metahuman
+description: Turn one portrait into a playable Unreal Engine 5.8 MetaHuman character (Third Person template) with scripts. The user makes a bald head 3D model from the portrait by hand on the Tripo website; the driver run.py then fits a MetaHuman to it, auto-rigs it, builds it with stock hair, retargets the Third Person locomotion, verifies it by playing headless, and takes pictures to look at. Use when the user wants a character that looks like a given photo inside UE 5.8, wants to run or debug this pipeline, or asks what it can and cannot do. Windows only. Facial hair (beard, mustache) is NOT handled, read "Known limitations" first.
+---
+
+# Photo -> playable MetaHuman (UE 5.8)
+
+## Known limitations: read these before you promise anything
+
+1. **Facial hair is not handled.** The pipeline does not read a beard or mustache from the portrait and does not reproduce it.
+   - The only facial-hair path is manual: set `grooms.beard`, `grooms.mustache` or `grooms.peachfuzz` in the config to one of Epic's stock grooms (for example `WI_Beard_S_Stubble`). It is not matched to the portrait; length, density and color are Epic's defaults and are not tuned. A custom beard groom (like the optional `hair.abc` scalp groom) has no import path.
+   - A portrait with a full beard has not been tried. Expect the beard to end up in the head model as face surface and the MetaHuman fit to follow it. Use a clean-shaven portrait, or ask for the beard to be removed in stage 0.
+   - What was tested: one male portrait with a light beard shadow, then the stock `WI_Beard_S_Stubble` added by config. The stubble showed on cheeks, jaw and chin in the pictures. That is the whole test.
+2. **Stage 0 is manual.** Making the bald head model from the portrait happens on the Tripo Studio website with the user's own account and credits. There is no API or MCP step. See `docs/stage0_tripo_images.md`.
+3. **The head comes out about 12% narrower than the photo, and the loss is in stage 0, not in the fit.** On the male test head, with the source photo and the unlit render of the Tripo head aligned by pupils, face width at eye and cheek level and across the ears was 0.88 of the photo's, and crown height was 12% lower; eye, nose, mouth and chin positions matched within a few pixels. The MetaHuman fit then reproduces the Tripo head: width of the fitted face mesh against the Tripo mesh, same coordinates, was 1.00 to 1.07 at most heights (0.89 at two heights, probably ear edges). The photo comparison is 2D and its pupil points are hand-picked (about 3 px); a different camera distance would explain a few percent at most. Why Tripo makes the head narrower is not known.
+4. **Look: colors are read from the photo, shapes are chosen by you.** The `look` stage (needs `input.portrait`, a PNG or JPG; optional `input.portrait_bald` for a clean bald version) measures iris color, skin tone, eyebrow color and hair color and writes `look.json`; `build` uses it. It cannot pick a hairstyle or eyebrow shape: look at the photo and set `grooms.hair` and `grooms.eyebrows` from Epic's stock list (hair: `WI_Hair_S_*`, `M_*`, `L_*`; eyebrows: `WI_Eyebrows_*`; `look.json` gives the measured brow thickness). Config values in `look` override what was read. Tested on one male portrait only (black hair, hazel eyes, dark brows came out right by eye); how well the skin and iris pickers work on other skin tones, light hair or gray hair is not known. Skin is read from the Tripo head's unlit texture, not from the photo: a lit photo mapped onto the albedo picker made the skin far too pale (cheek (230,176,152) in the photo against (208,139,110) in the texture).
+5. **Body.** Parametric MetaHuman body only. The fixed body types (including male presets) cannot be used: the head fit re-estimates the body and overwrites them, and Python cannot set a fixed body type. For a male body set `conform.body_constraints` (for example `{"Masculine/Feminine": -1.5, "Height": 178}`); it is applied after the head fit. This reads as male in the pictures but keeps rounded chest muscle.
+6. **Scope.** Windows only, UE 5.8 only. Stock MetaHuman hair works; your own groom (`hair.abc`, for example from AnyHair) is supported by the `hair` stage but is optional and was only run by the author. No makeup generation. Tested end to end on two heads (one female, one male).
+
+## What you need
+
+- Windows, Python 3.8+ (standard library only), Blender 4.3, Unreal Engine 5.8 with the MetaHuman Character plugin and its optional "Core Data" content (stock grooms), and the Third Person template content in the project (Manny, `BP_ThirdPersonCharacter`).
+- The auto-rig and the skin textures run on Epic's MetaHuman cloud services, so the editor needs to be signed in to an Epic account (inferred from the stage scripts; the author's editor was already signed in).
+- A Tripo Studio account for stage 0.
+- Portraits you have the right to use: your own face, an AI-generated face, or a person who gave consent.
+- No Epic or Tripo assets are in this repository.
+
+## Run it
+
+```text
+python run.py config.json --check      # paths, plugins, template content, disk space; runs nothing
+python run.py config.json              # all stages, stops at the first failure (about 12 minutes on the author's machine)
+python run.py config.json --from build # restart at a stage (--to, --only, --resume, --dry-run also work)
+```
+
+Copy `config.example.json`, set `name`, `paths` and `input.obj` (the bald head OBJ). Results: `<work_dir>/<name>/` (logs, `result_*.json`, `state.json`, `shots/`) and `/Game/MHPipe/<name>/` in the UE project (the playable Blueprint is `Play/BP_<name>_Playable`, the test level `Play/L_<name>_Play`).
+
+Stages: `prep, measure, export` (Blender), `conform, rig, look, build, hair, retarget, nocr, headscale, playable, verify, snapshot` (headless UE). One editor session per script; a project can only be opened by one Unreal Editor at a time, so close the editor on that project first.
+
+## How to check the result
+
+The numbers in `verify` (travel distance, ground speed, foot height) only show that the character runs. **Look at the pictures in `shots/`** (face front, three-quarter, side, body, torso close-ups): no number can tell you the face is right, the hair is on, or the body reads as the intended sex. Compare the face with the source image by overlaying them with the pupils aligned, not by eye at thumbnail size.
+
+## Pitfalls found while building this
+
+- Log lines saying a groom was added are not proof. The `selected` value of the groom step is `None` even when it worked. Open the picture, zoom on the jaw for a beard.
+- The playable Blueprint is a copy of the built one. `run.py` deletes the old copy before the `playable` stage and copies again; reusing an old copy kept the old grooms, and a groom's binding asset cannot be set from Python.
+- `conform.body_constraints` set before the head fit is overwritten by the fit. It must be applied after, then committed; reload the saved asset and read the numbers back to be sure.
+- Stock groom names: slots are `Hair, Eyebrows, Beard, Mustache, Eyelashes, Peachfuzz`; the wardrobe folders are plural (`Beards`, `Mustaches`).
+- Only one Unreal Editor can open a project; a headless stage fails while the editor has that project open. Another project open in a second editor does not matter.
+
+## For the AI assistant
+
+Tell the user the limitations above before starting, the facial hair one first. Run `--check`, then the stages, and show the user the `shots/` pictures at full size. Report what failed, with the log line. Do not push or publish anything without asking.
