@@ -8,6 +8,10 @@ Written to be driven by an AI coding assistant (see `SKILL.md`, a Claude Code sk
 
 **The pipeline does not read or reproduce a beard or mustache from the portrait.** You can add one of Epic's stock beards by config (`grooms.beard`, for example `WI_Beard_S_Stubble`), but it is not matched to the portrait, and a portrait with a full beard has not been tried. Use a clean-shaven portrait, or have the beard removed in stage 0. Details: `SKILL.md`, "Known limitations".
 
+## Not included: skin repaint and makeup from an image generator
+
+The skin and makeup come from Epic's own settings. Repainting the face texture with an image generator (we tried Google Flow) is not part of the pipeline and no code for it is included; `docs/skin_repaint_notes.md` is a field report of what we did and what went wrong.
+
 ## How it goes
 
 1. **Stage 0, by hand:** portrait -> bald front image + side image -> bald head 3D model on the Tripo Studio website (your account, your credits). `docs/stage0_tripo_images.md`.
