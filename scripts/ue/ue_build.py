@@ -12,7 +12,7 @@ CHAR, ROOT, CN = P["char_path"], P["build_root"], P["char_name"]  # a separate b
 lk = cfg.get("look", {})
 gr = cfg.get("grooms", {"eyebrows": "WI_Eyebrows_M_SlightArch", "eyelashes": "WI_Eyelashes_L_ThickCurl", "hair": "WI_Hair_M_BobBangs"})  # optional extra keys: beard, mustache, peachfuzz (e.g. "WI_Beard_S_Stubble")
 # defaults = the "natural" look of the lab character #75n (values of run_75n.sh build)
-LK = dict(makeup="natural", skin_u=0.40, skin_v=0.47, iris_u=0.30, iris_v=0.95, iris2_u=0.42, iris2_v=0.78, iris_sat=1.0, limbal=0.82, cornea=0.18, vascularity=0.15,
+LK = dict(makeup="auto", skin_u=0.40, skin_v=0.47, iris_u=0.30, iris_v=0.95, iris2_u=0.42, iris2_v=0.78, iris_sat=1.0, limbal=0.82, cornea=0.18, vascularity=0.15,
           eye_makeup="THIN_LINER", eye_color=[0.010, 0.007, 0.006], eye_opacity=1.0,
           blush=0.5, lip_color=[0.38, 0.125, 0.125], lip_opacity=0.7, lip_rough=0.2)
 # precedence: built-in defaults < values read from the photo by the look stage (<work>/look.json) < values set in the config
@@ -24,6 +24,7 @@ if os.path.isfile(_lj):
         for _kk in ("iris_u", "iris_v", "iris2_u", "iris2_v", "skin_u", "skin_v"):
             if _kk in AUTO.get(_k, {}): LK[_kk] = AUTO[_k][_kk]
 LK.update(lk)
+LK["makeup"] = C.resolve_makeup(cfg)  # 'auto' -> 'none' for a male body, else 'natural'
 try:
     sub = unreal.get_editor_subsystem(unreal.MetaHumanCharacterEditorSubsystem)
     ch = unreal.load_asset(CHAR)

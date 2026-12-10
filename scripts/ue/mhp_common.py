@@ -55,6 +55,15 @@ def derive(cfg):
     return d
 
 
+def resolve_makeup(cfg):
+    """look.makeup: 'natural' | 'none' | 'auto' (default). 'auto' gives 'none' for a male body (conform.body_constraints sets Masculine/Feminine below 0), else 'natural'."""
+    m = (cfg.get("look") or {}).get("makeup", "auto")
+    if m != "auto":
+        return m
+    mf = ((cfg.get("conform") or {}).get("body_constraints") or {}).get("Masculine/Feminine")
+    return "none" if mf is not None and float(mf) < 0 else "natural"
+
+
 def class_path(asset_path):
     """'/Game/X/BP_A' -> '/Game/X/BP_A.BP_A_C' (what unreal.load_class wants)"""
     return f"{asset_path}.{asset_path.rsplit('/', 1)[1]}_C"
