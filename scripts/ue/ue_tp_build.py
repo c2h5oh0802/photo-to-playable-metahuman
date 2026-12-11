@@ -52,10 +52,12 @@ try:
             o.set_editor_property("relative_location", unreal.Vector(0, 0, float(pc_.get("root_z", -90))))
             o.set_editor_property("relative_rotation", unreal.Rotator(0, 0, float(pc_.get("root_yaw", -90)))); L("root transform set")
     # facial hair density: Epic's stock beards are sparse and their instance parameters have no density, so widen the strands
-    # (component GroomGroupsDesc override = width of the groom asset x grooms.facial_hair_width_mul; 2.0 matched a full-beard photo best, 2026-12-12)
+    # (component GroomGroupsDesc override = width of the groom asset x grooms.facial_hair_width_mul, and the strand tip scale grooms.facial_hair_tip_scale;
+    #  1.5 and 1.0 gave the fullest beard without the solid black block of x2, in the MetaHuman editor view on the male test head, 2026-12-12)
     fw = float(cfg.get("grooms", {}).get("facial_hair_width_mul") or 1.0)
+    ft = cfg.get("grooms", {}).get("facial_hair_tip_scale")
     facial = {}
-    if fw != 1.0:
+    if fw != 1.0 or ft is not None:
         for h, o in comps(bp):
             n = o.get_name()
             if not (isinstance(o, unreal.GroomComponent) and n.startswith(("Beard", "Mustache"))):
@@ -71,11 +73,13 @@ try:
             for i, r in enumerate(rs):
                 gs = r.get_editor_property("geometry_settings")
                 if not gs.get_editor_property("hair_width_override"):
-                    raise RuntimeError(f"{n}: group {i} uses the imported strand width, which Python cannot read; set grooms.facial_hair_width_mul to 1")
+                    raise RuntimeError(f"{n}: group {i} uses the imported strand width, which Python cannot read; set grooms.facial_hair_width_mul to 1 and remove facial_hair_tip_scale")
                 w = gs.get_editor_property("hair_width") * fw
                 ds[i].set_editor_property("hair_width", w); ds[i].set_editor_property("hair_width_override", True); widths.append(round(w, 5))
+                if ft is not None:
+                    ds[i].set_editor_property("hair_tip_scale", float(ft)); ds[i].set_editor_property("hair_tip_scale_override", True)
             o.set_editor_property("groom_groups_desc", ds); facial[n] = widths
-            L(f"{n}: {g.get_name()} hair width x{fw} -> {widths}")
+            L(f"{n}: {g.get_name()} hair width x{fw} -> {widths}, tip scale {ft}")
     unreal.BlueprintEditorLibrary.compile_blueprint(bp)
     bp_saved = eal.save_loaded_asset(bp); L(f"saved BP {bp_saved}")
 

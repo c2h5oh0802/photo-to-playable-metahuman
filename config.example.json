@@ -31,8 +31,9 @@
     "beard": "",
     "mustache": "",
     "peachfuzz": "",
-    "facial_hair_width_mul": 2.0,
-    "_comment": "beard / mustache: Epic stock grooms (WI_Beard_*, WI_Goatee_*, WI_Mustache_*), picked by comparing the portrait with the thumbnails from `run.py config.json --groom-thumbs`. facial_hair_width_mul widens their strands in the playable Blueprint (stock beards are sparse; 2.0 matched a full-beard photo best, 1 = Epic's width)."
+    "facial_hair_width_mul": 1.5,
+    "facial_hair_tip_scale": 1.0,
+    "_comment": "beard / mustache: Epic stock grooms (WI_Beard_*, WI_Goatee_*, WI_Mustache_*), picked by comparing the portrait with the thumbnails from `run.py config.json --groom-thumbs`. facial_hair_width_mul widens their strands in the playable Blueprint and facial_hair_tip_scale thickens the strand tips (stock beards are sparse; 1.5 and 1.0 looked fullest without a solid black block, 2.0 did not; 1 = Epic's width, null = Epic's tip). Remove both for Epic's look."
   },
   "look": {
     "_comment": "OPTIONAL overrides. Leave this empty to use the values the look stage reads from input.portrait (iris, skin, brows, hair color); without a portrait the built-in defaults apply. Keys: makeup ('auto', the default: 'none' when conform.body_constraints sets Masculine/Feminine below 0, otherwise 'natural'; 'natural' = foundation, thin eye liner, blush, soft pink lips; 'none' = Epic's default, no makeup at all), skin_u, skin_v, iris_u, iris_v, iris2_u, iris2_v (0..1 positions in Epic's color pickers), iris_sat, limbal, cornea, vascularity, eye_makeup (e.g. THIN_LINER), eye_color [r,g,b], eye_opacity, blush, lip_color [r,g,b], lip_opacity, lip_rough, hair_params / brow_params ({hairMelanin, hairRedness, WhiteAmount})"
