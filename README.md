@@ -76,7 +76,9 @@ The scripted stages took about 13 minutes with stock hair and about 16 minutes w
 
 ## Facial hair
 
-![A bearded portrait, the beard removed for the 3D head, the closest stock beard picked from Epic's thumbnails, and the same beard with strands widened x2](docs/img/facial_hair.jpg)
+![A: a bearded test portrait and the same portrait with the beard removed in stage 0. B: a different person, the sample male head, with the closest stock beard and with its strands widened x2](docs/img/facial_hair.jpg)
+
+*A and B are two different people: no 3D head has been made from the bearded test portrait yet, so the beard picked for it is shown on the sample male head.*
 
 1. **Stage 0** removes the beard from the image, so it does not become part of the head shape (prompt A in [docs/stage0_tripo_images.md](docs/stage0_tripo_images.md)).
 2. `python run.py config.json --groom-thumbs` exports Epic's thumbnail of each of the 32 stock beards and mustaches. Your AI assistant compares them with the portrait and sets `grooms.beard` and `grooms.mustache`.
