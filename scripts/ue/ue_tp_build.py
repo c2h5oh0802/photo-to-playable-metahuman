@@ -51,6 +51,31 @@ try:
         if n.startswith("Root_GEN_VARIABLE"):
             o.set_editor_property("relative_location", unreal.Vector(0, 0, float(pc_.get("root_z", -90))))
             o.set_editor_property("relative_rotation", unreal.Rotator(0, 0, float(pc_.get("root_yaw", -90)))); L("root transform set")
+    # facial hair density: Epic's stock beards are sparse and their instance parameters have no density, so widen the strands
+    # (component GroomGroupsDesc override = width of the groom asset x grooms.facial_hair_width_mul; 2.0 matched a full-beard photo best, 2026-12-12)
+    fw = float(cfg.get("grooms", {}).get("facial_hair_width_mul") or 1.0)
+    facial = {}
+    if fw != 1.0:
+        for h, o in comps(bp):
+            n = o.get_name()
+            if not (isinstance(o, unreal.GroomComponent) and n.startswith(("Beard", "Mustache"))):
+                continue
+            g = o.get_editor_property("groom_asset")
+            if g is None:
+                continue
+            rs = list(g.get_editor_property("hair_groups_rendering"))
+            ds = list(o.get_editor_property("groom_groups_desc"))
+            while len(ds) < len(rs):
+                ds.append(unreal.HairGroupDesc())
+            widths = []
+            for i, r in enumerate(rs):
+                gs = r.get_editor_property("geometry_settings")
+                if not gs.get_editor_property("hair_width_override"):
+                    raise RuntimeError(f"{n}: group {i} uses the imported strand width, which Python cannot read; set grooms.facial_hair_width_mul to 1")
+                w = gs.get_editor_property("hair_width") * fw
+                ds[i].set_editor_property("hair_width", w); ds[i].set_editor_property("hair_width_override", True); widths.append(round(w, 5))
+            o.set_editor_property("groom_groups_desc", ds); facial[n] = widths
+            L(f"{n}: {g.get_name()} hair width x{fw} -> {widths}")
     unreal.BlueprintEditorLibrary.compile_blueprint(bp)
     bp_saved = eal.save_loaded_asset(bp); L(f"saved BP {bp_saved}")
 
@@ -84,7 +109,7 @@ try:
         ws = unreal.EditorLevelLibrary.get_editor_world().get_world_settings()
         ws.set_editor_property("default_game_mode", unreal.load_class(None, C.class_path(GMD))); L(f"world gamemode {ws.get_editor_property('default_game_mode')}")
         lvl_saved = les.save_current_level(); L(f"saved level {lvl_saved}")
-    S.info.update(body_anim_set=body_set, bp_saved=bool(bp_saved), gm_saved=bool(gm_saved), level_saved=bool(lvl_saved))
+    S.info.update(facial_hair_width=facial, body_anim_set=body_set, bp_saved=bool(bp_saved), gm_saved=bool(gm_saved), level_saved=bool(lvl_saved))
     S.ok = bool(body_set and bp_saved and gm_saved and lvl_saved and gm_pawn is not None)
 except Exception:
     S.ok = False

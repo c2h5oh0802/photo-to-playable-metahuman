@@ -6,6 +6,7 @@
   python run.py config.json --from rig         start at a stage (--to / --only work too)
   python run.py config.json --resume           skip stages that already finished ok
   python run.py config.json --dry-run          print the commands only
+  python run.py config.json --groom-thumbs     export Epic's beard / mustache thumbnails to <work>/groom_thumbs/ (to pick grooms.beard / mustache); runs no stage
 
 Stages (Blender = bpy script, UE = headless editor python):
   prep      Blender  decimate the head OBJ                          measure   Blender  crown / chin height
@@ -283,9 +284,14 @@ def main():
     ap.add_argument("--from", dest="first", choices=STAGES)
     ap.add_argument("--to", dest="last", choices=STAGES)
     ap.add_argument("--only", choices=STAGES)
+    ap.add_argument("--groom-thumbs", action="store_true", help="export Epic's beard / mustache thumbnails to <work>/groom_thumbs/ and stop")
     a = ap.parse_args()
 
     cfg, P, resolved = resolve_config(a.config)
+    if a.groom_thumbs:
+        good, msg, _ = run_ue_script(cfg, P, "ue_groom_thumbs", resolved, a.dry_run, "snapshot")
+        print(("ok: " if good else "FAILED: ") + msg)
+        sys.exit(0 if good else 1)
     first, last = (a.only, a.only) if a.only else (a.first or STAGES[0], a.last or STAGES[-1])
     todo = STAGES[STAGES.index(first):STAGES.index(last) + 1]
     print(f"character {P['name']}  ->  {P['char_path']}  (work: {P['work']})")

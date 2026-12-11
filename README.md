@@ -14,6 +14,7 @@ The top row uses extras that are **not part of this repository**: strand hair ma
 
 - Fits a MetaHuman to your bald head model and runs Epic's cloud auto-rig.
 - Reads eye, skin, eyebrow and hair color from the portrait, builds the character with stock hair, and retargets the Third Person template's locomotion to it.
+- Beards: the closest of Epic's stock beards and mustaches, picked from the portrait, with denser strands ([how](#facial-hair)).
 - Plays the test level headless and checks that the character really runs, then takes pictures so you can judge the face by eye.
 
 It is written to be driven by an AI coding assistant (`SKILL.md` is a Claude Code skill), but it is plain Python: `python run.py config.json`.
@@ -73,6 +74,16 @@ The scripted stages took about 13 minutes with stock hair and about 16 minutes w
 
 `python run.py config.json --from rig` starts at a stage, `--resume` skips finished ones, `--dry-run` only prints the commands.
 
+## Facial hair
+
+![A bearded portrait, the beard removed for the 3D head, the closest stock beard picked from Epic's thumbnails, and the same beard with strands widened x2](docs/img/facial_hair.jpg)
+
+1. **Stage 0** removes the beard from the image, so it does not become part of the head shape (prompt A in [docs/stage0_tripo_images.md](docs/stage0_tripo_images.md)).
+2. `python run.py config.json --groom-thumbs` exports Epic's thumbnail of each of the 32 stock beards and mustaches. Your AI assistant compares them with the portrait and sets `grooms.beard` and `grooms.mustache`.
+3. `grooms.facial_hair_width_mul` (2.0 in `config.example.json`) widens the strands in the playable Blueprint, because stock beards let the skin show through.
+
+Tested on one AI-generated full-beard portrait and the sample male head. Limits are in `SKILL.md`, "Facial hair".
+
 ## Using a different 3D generator
 
 Tripo Studio is what the author used and documented, but nothing in the scripts needs it. Any image-to-3D service should do, if the head model you get meets this list. **Only Tripo has been tried.**
@@ -98,7 +109,7 @@ Everything here is off by default. The bottom row of the pictures above uses non
 
 ## Limits
 
-- **Facial hair is not supported.** The pipeline does not read or reproduce a beard or mustache from the portrait. You can add one of Epic's stock beards by config (`grooms.beard`, for example `WI_Beard_S_Stubble`), but it is not matched to the portrait, and a portrait with a full beard has not been tried. Use a clean-shaven portrait, or have the beard removed in stage 0. Details: `SKILL.md`, "Known limitations".
+- **Facial hair is picked, not generated.** Stage 0 removes the beard from the image; your AI assistant then picks the closest of Epic's 32 stock beards and mustaches from their thumbnails (`run.py --groom-thumbs`), and the strands are widened ×2 because stock beards are sparse. Styles Epic does not have cannot be matched, gray beards are not handled, and whether a beard photo changes the head shape is not tested. Details: `SKILL.md`, "Facial hair".
 - The bald head model is made by hand on the Tripo Studio website (stage 0).
 - Windows only.
 - The hairstyle and eyebrow shape are picked from Epic's stock list by you or your AI assistant.
@@ -109,6 +120,7 @@ Tested end to end on two heads, one female and one male.
 
 - The female head was run again from a clean clone of this repository in both setups, with the stock hair (768 s) and with one AnyHair groom (968 s). Every stage passed and the walk test moved the character about 29 m.
 - The male head was run from `look` to `snapshot` on the final code. The sample in `samples/male1/` (the same head, no beard) was then run end to end from a clean copy of this repository: every stage passed in 930 s with the stock hair, and the walk test moved the character 28.8 m.
+- Facial hair (2026-12-12): the male head with `WI_Beard_L_Full` + `WI_Mustache_S_Full` and `facial_hair_width_mul` 2.0 passed every stage in 1269 s (walk test 28.8 m). The widened width (beard 0.02 cm, mustache 0.015 cm) was read back from the saved playable Blueprint in a fresh editor; with 1.0 the override is not written.
 - Likeness is good for the face features. The head is about 12% narrower than the photo on the male test head; that comes from the Tripo model, not from the MetaHuman fit.
 - Eye, skin, eyebrow and hair color are read from the photo by the `look` stage (tested on one portrait).
 

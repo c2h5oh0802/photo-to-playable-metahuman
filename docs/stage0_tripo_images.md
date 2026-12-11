@@ -16,8 +16,10 @@ Only use portraits you have the right to use: your own face, a face you generate
 Prompt A, bald front image (input: the source portrait):
 
 ```
-Remove the hair and the eyelashes. Keep the eyebrows. Do not keep the body: keep only the head and the neck, and remove the clothes. Plain gray background with nothing else in it. The whole head must be visible and complete. Important: no eyelashes at all.
+Remove the hair and the eyelashes. Keep the eyebrows. Do not keep the body: keep only the head and the neck, and remove the clothes. Plain gray background with nothing else in it. The whole head must be visible and complete. Important: no eyelashes at all. If there is a beard, remove it and predict accurately what this person looks like without a beard.
 ```
+
+The last sentence was added on 2026-12-12 and tried on one AI-generated full-beard portrait: the beard was gone in the result, with a shaved shadow left around the mouth and jaw (color only, not shape). The jaw under a full beard is the image model's guess. No 3D head was made from that result yet.
 
 Prompt B, side image (input: the bald front image):
 
@@ -61,4 +63,4 @@ The prep stage decimates the model to about 100,000 faces (`input.target_faces`)
 - On the author's account (2026-12-10) the GPT Image 2.5 regenerate button showed 0 credits (a crossed-out 20 next to it). The high-fidelity node with the settings above showed 55 (a crossed-out 125 next to it).
 - Export format and options of the high-fidelity node are not recorded. The driver reads an OBJ (`input.obj`); the portrait render needs the texture to come with it.
 - Tested: two portraits (one female, one male) went through the whole pipeline. `bl_measure.py`, which measures the head height for scaling, has been checked on three heads.
-- **Facial hair is not handled.** Prompt A removes hair and eyelashes but says nothing about a beard. A portrait with a full beard has not been tried; use a clean-shaven portrait or ask for the beard to be removed too. The male test portrait had only a light beard shadow.
+- **Facial hair.** Prompt A removes the beard too; the beard is put back later from Epic's stock grooms (see `SKILL.md`, "Facial hair"). Whether a beard photo still changes the head shape after removal is not tested.
