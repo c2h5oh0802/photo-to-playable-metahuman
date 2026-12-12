@@ -12,6 +12,7 @@
 Stages (Blender = bpy script, UE = headless editor python):
   prep      Blender  decimate the head OBJ                          measure   Blender  crown / chin height
   export    Blender  portrait + head mesh                           conform   UE       fit a MetaHuman to the head
+            (with conform.body_mesh: UE exports that body, Blender places the head on its neck, then head and body are fitted together)
   rig       UE       cloud auto-rig                                 look      UE       read iris / skin / brow / hair color from input.portrait (only when set)
   build     UE       textures, eyes, makeup, Blueprint
   hair      UE       import your groom .abc -> no-sim copy -> Blueprint   (only when hair.abc is set, else the stock hair of the build stays)
@@ -34,7 +35,7 @@ import mhp_common as C
 
 STAGES = ["prep", "measure", "export", "conform", "rig", "look", "build", "hair", "retarget", "nocr", "headscale", "playable", "verify", "snapshot"]
 DEFAULT_TIMEOUT_MIN = {"prep": 10, "measure": 5, "export": 10, "conform": 20, "rig": 30, "build": 45,
-                       "look": 10, "hair": 30, "retarget": 20, "nocr": 10, "headscale": 10, "playable": 15, "verify": 10, "snapshot": 10,
+                       "look": 10, "hair": 30, "retarget": 20, "body_fit": 10, "nocr": 10, "headscale": 10, "playable": 15, "verify": 10, "snapshot": 10,
                        "motion_shots": 30}
 MIN_FREE_GB = 10
 TEMPLATE_FILES = ["Content/Characters/Mannequins/Meshes/SKM_Manny_Simple.uasset", "Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset",
@@ -263,6 +264,21 @@ def make_ue_stage(stage):
         if stage == "headscale" and not P["abp_headscale"]:
             return True, "no play.head_scale_pct: head not scaled", None
         msgs = []
+        bm = (cfg.get("conform") or {}).get("body_mesh")
+        if stage == "conform" and bm:
+            # body from a mesh: export it, place the head on its neck (Blender), then one Head And Body conform
+            good, msg, log = run_ue_script(cfg, P, "ue_body_target", resolved, dry, stage)
+            msgs.append(msg)
+            if not good:
+                return False, msg, log
+            hs = (cfg.get("conform") or {}).get("body_head_scale")
+            rc, log = run_blender(cfg, P, "body_fit", "bl_body_fit.py", [P["mh"], "" if hs is None else str(hs)], {}, None, dry)
+            fit_file = Path(P["mh"]) / "body_fit.json"
+            if not dry:
+                fit = json.loads(fit_file.read_text(encoding="utf-8")) if fit_file.is_file() else {}
+                if rc != 0 or not fit.get("ok"):
+                    return False, f"body_fit: Blender exit {rc}, {fit.get('error') or 'no body_fit.json'}", log
+                msgs.append(f"body_fit: scale {fit['scale']}, closest {fit['closest_mm_median']} mm, cut at z {fit['cut_z_ue']}")
         for stem in ue_scripts(stage, P):
             good, msg, log = run_ue_script(cfg, P, stem, resolved, dry, stage)
             msgs.append(msg)

@@ -17,6 +17,9 @@
     "chin_z": null
   },
   "conform": {
+    "_comment": "body_mesh: UE path of a full-body mesh in the project (any topology, A pose, no clothes), e.g. /Game/Sample/Meshes/SK_Complete.SK_Complete; the head is placed on its neck and both are fitted together. body_head_scale: null = the head takes the body's head size, 1.0 = keep the head's own size. body_estimate_joints (default false) turns on Epic's estimate-joints-from-mesh: on a Fab body it stretched the fingers in motion. body_constraints are applied after either.",
+    "body_mesh": null,
+    "body_head_scale": null,
     "body_constraints": null
   },
   "rig": {

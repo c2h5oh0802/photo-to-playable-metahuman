@@ -1,6 +1,12 @@
 """UE 5.8: conform a MetaHumanCharacter to a head-only mesh (adapted from the engine's
 example_conform_from_custom_mesh.py, HeadOnly instead of Combined).
 Reads <work>/mh/{portrait.png, camera.json, head_ue.txt}; creates <char_pkg>/MHC_<name>. Run through run.py (env MHP_CONFIG, MHP_SCRIPTS).
+Config conform.body_mesh (optional): UE path of a full-body mesh (any topology, A pose best). Then the head and that body are fitted in one
+Head And Body solve (pipeline "head_body"), the head placed on the body's neck first by bl_body_fit.py (run.py runs ue_body_target, bl_body_fit, ue_conform).
+Measured 2026-12-13: Body Only after the head fit resets the head to Epic's default (the engine's docs say so too), and a head fit after a body fit
+re-estimates the body; one Head And Body solve kept the face (0.9 mm median from the head-only fit) and took the body's chest, waist and hips.
+conform.body_estimate_joints (default false): Epic's estimate-joints-from-mesh. On (2026-12-13, Fab Free Casual Girl) the fingers stretched into long strands in
+every motion shot; off, the hands were normal.
 Config conform.body_constraints (optional, name -> value, applied after the head solve) sets the body shape, e.g. {"Masculine/Feminine": -1.5, "Height": 178} for a male."""
 import unreal, json, os, sys, traceback
 sys.path.insert(0, os.environ["MHP_SCRIPTS"])
@@ -27,7 +33,13 @@ try:
     L(f"curves {len(dump)}: {sorted(dump)[:40]}")
     S.info["landmark_curves"] = len(dump)
     # head mesh
-    lines = open(os.path.join(D, "head_ue.txt")).read().split("\n")
+    BM = (cfg.get("conform") or {}).get("body_mesh")
+    if BM:
+        # Head And Body conform: the head placed on the body mesh's neck by bl_body_fit.py, the portrait camera moved with it
+        cam = json.load(open(os.path.join(D, "camera_body.json")))
+        fit = json.load(open(os.path.join(D, "body_fit.json")))
+        S.info["body_fit"] = {k: fit.get(k) for k in ("scale", "closest_mm_median", "cut_z_ue")}
+    lines = open(os.path.join(D, "head_body_ue.txt" if BM else "head_ue.txt")).read().split("\n")
     nv, nt = map(int, lines[0].split())
     f = list(map(float, lines[1].split())); idx = list(map(int, lines[2].split()))
     verts = [unreal.Vector3f(f[3*i], f[3*i+1], f[3*i+2]) for i in range(nv)]
@@ -49,6 +61,24 @@ try:
         p.estimate_body_joints_from_mesh = False
         p.auto_solve = True
         p.body_conform_solve_settings.pipeline_name = "head_only"
+        key = unreal.MetaHumanCharacterTargetMeshKey()
+        if BM:
+            tm = unreal.load_asset(BM)
+            if tm is None: raise RuntimeError(f"conform.body_mesh not found: {BM}")
+            bv, bi, *_ = sub.get_mesh_data_for_conforming(tm)
+            cut = float(fit["cut_z_ue"]); keep = [v.z < cut for v in bv]; remap, nbv, nbi = {}, [], []
+            for i, k in enumerate(keep):
+                if k: remap[i] = len(nbv); nbv.append(bv[i])
+            for j in range(0, len(bi), 3):
+                t3 = bi[j:j+3]
+                if all(keep[x] for x in t3): nbi += [remap[x] for x in t3]
+            L(f"body mesh {BM}: cut below z {cut}: verts {len(nbv)}/{len(bv)} tris {len(nbi)//3}/{len(bi)//3}")
+            p.conform_target_mesh.target_parts_type = unreal.TargetPartsType.HEAD_AND_BODY
+            p.conform_target_mesh.body_vertices = nbv
+            p.conform_target_mesh.body_vertex_indices = nbi
+            p.estimate_body_joints_from_mesh = bool((cfg.get("conform") or {}).get("body_estimate_joints", False))
+            p.body_conform_solve_settings.pipeline_name = "head_body"
+            key.set_editor_property("body_mesh", tm)
         vi = unreal.MinimalViewInfo()
         lc = cam["location"]
         vi.location = unreal.Vector(lc[0], lc[1], lc[2])
@@ -58,7 +88,6 @@ try:
         p.curve_tracking_points = curves
         p.camera_view_info = vi
         p.image_size = size
-        key = unreal.MetaHumanCharacterTargetMeshKey()
         L("conform start")
         ok = sub.conform_to_target_meshes(ch, key, p)
         L(f"conform result {ok}")
