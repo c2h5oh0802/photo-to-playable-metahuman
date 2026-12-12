@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Driver: a generated garment model (GLB, e.g. from Tripo) -> MetaHuman parametric outfit (Wardrobe Item) in an Unreal Engine 5.8 project.
 
+  python garment.py garment.json --to views    first, before the garment exists: body picture to draw the garment on
   python garment.py garment.json --check       check paths, plugins, input; run nothing
   python garment.py garment.json               run every stage in order, stop at the first failure
   python garment.py garment.json --from refine start at a stage (--to / --only work too)
@@ -9,6 +10,8 @@
 The garment is fitted once, on Epic's bodyShapeB source body; MetaHuman Creator then resizes it to each character's body.
 Stages (Blender = bpy script, UE = headless editor python):
   body    UE       export bodyShapeB to <work_dir>/garments/_body/ (once; kept for later garments)
+  views   Blender  front / side / back picture of bodyShapeB -> _body/bodyShapeB_3view.png: have the image generator
+                   draw the garment ON this body, so it comes out in the pose and size it is fitted to
   place   Blender  rotate / scale / move the garment onto the body (place.*), measure coverage    -> place/fit_*.png, pen_*.png
   refine  Blender  sleeves follow the arms, inner wall removed, push out of the skin (refine.*)  -> refine/fit_*.png, pen_*.png
   export  Blender  faces turned outward, GLB for UE
@@ -26,8 +29,9 @@ C = R.C
 HERE = Path(__file__).resolve().parent
 GARM_BL = HERE / "scripts" / "blender"
 GARM_UE = HERE / "scripts" / "ue"
-STAGES = ["body", "place", "refine", "export", "outfit"]
-TIMEOUT_MIN = {"body": 10, "place": 15, "refine": 20, "export": 10, "outfit": 20}
+STAGES = ["body", "views", "place", "refine", "export", "outfit"]
+GARMENT_STAGES = {"place", "refine", "export", "outfit"}  # need input.glb and place.*
+TIMEOUT_MIN = {"body": 10, "views": 5, "place": 15, "refine": 20, "export": 10, "outfit": 20}
 BODY_GLB = "bodyShapeB_CombinedSkelMesh.glb"
 
 
@@ -46,21 +50,21 @@ def resolve(cfg_path):
         if not cfg.get("paths", {}).get(k):
             R.fail(f"config: paths.{k} is missing")
         cfg["paths"][k] = absp(cfg["paths"][k])
-    if not cfg.get("input", {}).get("glb"):
-        R.fail("config: input.glb is missing")
-    cfg["input"]["glb"] = absp(cfg["input"]["glb"])
+    cfg.setdefault("input", {})
+    cfg["input"]["glb"] = absp(cfg["input"].get("glb", ""))  # may be empty while only body / views run
     root = cfg.get("asset_root", "/Game/Garments").rstrip("/")
     if not root.startswith("/Game/"):
         R.fail("config: asset_root must start with /Game/")
     gw = C.fwd(Path(cfg["paths"]["work_dir"]) / "garments")
     w = f"{gw}/{name}"
     P = {"name": name, "root": root, "work": w, "logs": f"{w}/logs", "body_glb": f"{gw}/_body/{BODY_GLB}",
+         "views": f"{gw}/_body/bodyShapeB_3view.png",
          "place": f"{w}/place", "refine": f"{w}/refine", "glb": f"{w}/{name}.glb", "wi": f"{root}/{name}/WI_{name}.WI_{name}"}
     os.makedirs(P["logs"], exist_ok=True)
     return cfg, P
 
 
-def check(cfg, P):
+def check(cfg, P, todo):
     ok = True
 
     def item(good, text):
@@ -72,9 +76,11 @@ def check(cfg, P):
     item(Path(pa["ue_editor"]).is_file(), f"UnrealEditor.exe: {pa['ue_editor']}")
     item(Path(pa["ue_project"]).is_file(), f"UE project: {pa['ue_project']}")
     item(Path(pa["blender"]).is_file(), f"Blender: {pa['blender']}")
-    item(Path(cfg["input"]["glb"]).is_file() and cfg["input"]["glb"].lower().endswith(".glb"), f"input.glb: {cfg['input']['glb']}")
-    pl = cfg.get("place", {})
-    item(all(isinstance(pl.get(k), (int, float)) for k in ("width_m", "top_z")), "place.width_m and place.top_z are numbers")
+    if GARMENT_STAGES & set(todo):
+        g = cfg["input"]["glb"]
+        item(bool(g) and Path(g).is_file() and g.lower().endswith(".glb"), f"input.glb: {g or '(missing)'}")
+        pl = cfg.get("place", {})
+        item(all(isinstance(pl.get(k), (int, float)) for k in ("width_m", "top_z")), "place.width_m and place.top_z are numbers")
     try:
         plugins = {p["Name"]: p.get("Enabled", False) for p in json.loads(Path(pa["ue_project"]).read_text(encoding="utf-8")).get("Plugins", [])}
     except Exception as e:
@@ -122,6 +128,17 @@ def st_body(cfg, P, dry, forced):
         return True, "dry run", log
     ok, info = result(out, [P["body_glb"]])
     return ok, f"UE exit {rc}: {info if not ok else P['body_glb']}", log
+
+
+def st_views(cfg, P, dry, forced):
+    if Path(P["views"]).is_file() and not forced:
+        return True, f"kept {P['views']} (--only views renders it again)", None
+    out = f"{P['logs']}/result_views.json"
+    rc, log = blender(cfg, P, "views", "garment_body_views.py", [P["body_glb"], P["views"], out], {}, dry)
+    if dry:
+        return True, "dry run", log
+    ok, info = result(out, [P["views"]])
+    return ok, (f"{P['views']}: draw the garment on this body (docs/garments.md, step 1)" if ok else f"Blender exit {rc}: {info}"), log
 
 
 def st_place(cfg, P, dry, forced):
@@ -175,7 +192,7 @@ def st_outfit(cfg, P, dry, forced):
     return ok, (f"wardrobe item {info.get('wardrobe_item')}" if ok else f"UE exit {rc}: {info}"), log
 
 
-RUNNERS = {"body": st_body, "place": st_place, "refine": st_refine, "export": st_export, "outfit": st_outfit}
+RUNNERS = {"body": st_body, "views": st_views, "place": st_place, "refine": st_refine, "export": st_export, "outfit": st_outfit}
 
 
 def main():
@@ -192,8 +209,8 @@ def main():
     todo = STAGES[STAGES.index(first):STAGES.index(last) + 1]
     print(f"garment {P['name']}  ->  {P['wi']}  (work: {P['work']})")
     if a.check:
-        sys.exit(0 if check(cfg, P) else 1)
-    if not a.dry_run and not check(cfg, P):
+        sys.exit(0 if check(cfg, P, todo) else 1)
+    if not a.dry_run and not check(cfg, P, todo):
         R.fail("fix the FAIL lines above")
     state_path = Path(P["work"]) / "state.json"
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.is_file() else {}
