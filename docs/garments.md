@@ -10,7 +10,10 @@ Tested with one garment, a cropped techwear jacket, on the female test head and 
 
 ## How it works
 
+![Epic's body, the jacket drawn on it, the jacket alone, the Tripo model, the jacket back on the same body, a male and a female MetaHuman wearing it](img/garment_flow.jpg)
+
 ```text
+bodyShapeB picture --image generator--> garment drawn on that body --> garment alone --3D generator--> garment GLB
 garment GLB --place--> on bodyShapeB --refine--> sleeves on the arms, one layer, out of the skin --export--> GLB
    --outfit (UE)--> static mesh -> cloth asset (skin weights from bodyShapeB) -> outfit asset -> wardrobe item
 ```
@@ -21,8 +24,24 @@ The UE part follows Epic's own default garment (`WI_DefaultGarment`, the white T
 
 ### 1. Make the garment model
 
-1. **Picture.** One garment, no person inside it (a "ghost mannequin" product shot), plain background. Front, side and back views if your 3D generator takes several. Also make one picture of the garment worn by a full-height figure: you measure the placement numbers on it.
-2. **3D model.** The jacket was made with Tripo Studio from the front, side and back pictures, with high-precision geometry, retopology and textures on, then exported as GLB. Other generators are untested; the model must be one garment, roughly symmetric left to right.
+**The key step: draw the garment on Epic's body, not on its own.** The scripts fit the garment onto bodyShapeB. A garment drawn on that same body already has its pose (arms down to the sides), shoulder width and length, so the fit is mostly a scale and a move, and nothing has to be reshaped.
+
+1. **Body picture.** Before the garment exists, run only the first two stages (`input.glb` can stay empty):
+
+   ```powershell
+   python garment.py garment.json --to views
+   ```
+
+   It writes `<work_dir>/garments/_body/bodyShapeB_3view.png`: bodyShapeB from the front, side and back, grey, orthographic, 2304 × 1024 pixels.
+2. **Garment on the body.** Give that picture to an image generator that takes an input picture, and ask for the garment drawn on the body in all three views. One garment only; straps and loose parts sewn flat, since nothing will swing (no cloth simulation). The jacket was made in Google Flow (Nano Banana 2.1) with this request:
+
+   > Dress the mannequin in a cropped techwear jacket only; head, hands and legs stay bare grey mannequin. The jacket: fitted close to the body, hem ends at the waist, long sleeves ending at the wrists with adjustable cuff tabs. Tall stand-up collar reaching the chin. Asymmetric diagonal front zipper running from the left collar down to the right hip. Two large 3D cargo pockets on the chest with flaps and snaps, one flat webbing strap with a metal side-release buckle across the chest, quilted panels on the shoulders, visible seams and paneling. Matte charcoal black fabric with dark olive panels and small orange zipper pulls. All straps sewn flat to the jacket, nothing hanging loose. Underarms clean and simple. The jacket design must match exactly across all three views. Realistic game character asset, neutral studio lighting, no text, no labels, no logos, no extra people.
+
+3. **Body removed.** In the same generator, from the picture of step 2, ask for the garment alone in the same shape and position (a "ghost mannequin" product shot). The request used:
+
+   > Remove the mannequin completely and keep only the jacket, in ghost mannequin product photo style: the jacket keeps exactly the same 3D shape, pose, arm angle, size and position in all three views as if worn by an invisible body. Keep every design detail identical: collar, diagonal zipper, chest buckle strap, cargo pockets, quilted sleeves, olive back panel, orange zipper pulls. The inside of the collar, the sleeve openings and the bottom hem opening show the dark hollow interior of the jacket. No head, no neck, no hands, no legs, no body anywhere. Same plain light grey background, same orthographic camera, same lighting. No text, no labels.
+
+4. **3D model.** The jacket was made with Tripo Studio from the three pictures of step 3, with high-precision geometry, retopology and textures on, then exported as GLB. Other generators are untested; the model must be one garment, roughly symmetric left to right.
 
 The garment keeps the thickness and shape the generator gave it. Nothing in these scripts slims or reshapes it, apart from the sleeves following the arms and the cuffs ending at the wrists.
 
@@ -35,7 +54,7 @@ Placement (`place`), in metres on bodyShapeB (1.70 m tall):
 - `width_m`: full width of the garment, left sleeve end to right sleeve end, once it is on the body.
 - `top_z`: height of the collar top above the floor.
 
-Read both off the picture of the garment on a full-height figure: pixels divided by the figure's height in pixels, times 1.70. They are starting values; the renders of the `place` stage show whether they are right. `rot_z_deg` turns the garment first (180 if it comes in backwards). The example file holds the values used for the jacket.
+Read both off the picture of step 1.2 (the garment on bodyShapeB): pixels divided by the body's height in pixels, times 1.70. They are starting values; the renders of the `place` stage show whether they are right. `rot_z_deg` turns the garment first (180 if it comes in backwards). The example file holds the values used for the jacket.
 
 ### 3. Run
 
@@ -47,7 +66,7 @@ python garment.py garment.json --check
 python garment.py garment.json
 ```
 
-Stages: `body` (UE: exports bodyShapeB once, kept in `<work_dir>/garments/_body/`), `place`, `refine`, `export` (Blender), `outfit` (UE). Like `run.py`, every UE stage opens the project headless, so close the editor on that project first. The whole run for the jacket took 155 s on the author's PC.
+Stages: `body` (UE: exports bodyShapeB once, kept in `<work_dir>/garments/_body/`), `views` (Blender: the body picture of step 1, also kept there), `place`, `refine`, `export` (Blender), `outfit` (UE). Like `run.py`, every UE stage opens the project headless, so close the editor on that project first. The whole run for the jacket took 155 s on the author's PC.
 
 **Look at the pictures before you use it:** `<work_dir>/garments/<name>/place/fit_front.png`, `fit_side.png` (garment placed) and `refine/fit_*.png`, `refine/pen_*.png` (after refine; red on the body = skin outside the garment, which is normal at the neck, hands and below the hem). If the garment sits too high, too low or too wide, change `place` and run `--from place`.
 

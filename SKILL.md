@@ -37,7 +37,7 @@ Stages: `prep, measure, export` (Blender), `conform, rig, look, build, hair, ret
 
 ## Clothes (optional)
 
-`python garment.py garment.json` turns a generated garment GLB into a parametric outfit (fitted once on Epic's bodyShapeB, resized by MetaHuman Creator); its wardrobe item path goes into the character config's `outfits`, then `run.py --from build`, then `run.py --motion-shots` for 33 pictures in motion. Read `docs/garments.md` first and tell the user: no cloth simulation (the garment follows the skeleton), the garment keeps the thickness the generator gave it (a padded jacket bulges at the shoulders when the arm swings back), and only one jacket has been tested. Show the user the `place` and `refine` pictures before the UE stage, and the motion pictures at the end.
+`python garment.py garment.json` turns a generated garment GLB into a parametric outfit (fitted once on Epic's bodyShapeB, resized by MetaHuman Creator); its wardrobe item path goes into the character config's `outfits`, then `run.py --from build`, then `run.py --motion-shots` for 33 pictures in motion. The garment must be drawn on Epic's body: `garment.py garment.json --to views` writes a front / side / back picture of bodyShapeB for the image generator (docs/garments.md, step 1). Read `docs/garments.md` first and tell the user: no cloth simulation (the garment follows the skeleton), the garment keeps the thickness the generator gave it (a padded jacket bulges at the shoulders when the arm swings back), and only one jacket has been tested. Show the user the `place` and `refine` pictures before the UE stage, and the motion pictures at the end.
 
 ## Facial hair
 
