@@ -1,7 +1,7 @@
 """Blender, conform stage, second step when conform.body_mesh is set: place the head (head_ue.txt, from the export stage) on the head of the
 body mesh (body_target.glb), so the engine's Head And Body conform gets two parts that meet at the neck (Epic: the parts "must align closely in
 the neck seam area"). Fit = uniform scale + translation, iterated closest points against the top 30 cm of the body mesh, worst 30% of the pairs
-and the lowest quarter of the head (its neck stub) left out. conform.body_head_scale fixes the scale instead (1.0 = keep the head's size).
+and the lowest quarter of the head (its neck stub) left out. run.py passes conform.body_head_scale as a fixed scale (default 1.0 = keep the head's size); "fit" leaves the scale free.
 Writes <mh>/head_body_ue.txt (head in UE cm), <mh>/camera_body.json (the portrait camera moved with the head, so the 2D landmarks still line up),
 <mh>/body_fit.json (scale, offset, closest-point error in mm, cut_z_ue: the body mesh is cut below this height in UE so the head part replaces its head).
 Args: -- <mh folder> [fixed scale]. Axes: glTF import of a UE export = UE / 100 with Y negated (the face looks to UE +Y, the portrait camera side)."""

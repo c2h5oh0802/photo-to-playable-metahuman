@@ -272,7 +272,8 @@ def make_ue_stage(stage):
             if not good:
                 return False, msg, log
             hs = (cfg.get("conform") or {}).get("body_head_scale")
-            rc, log = run_blender(cfg, P, "body_fit", "bl_body_fit.py", [P["mh"], "" if hs is None else str(hs)], {}, None, dry)
+            # default 1.0 = the head keeps its size; "fit" = it takes the body mesh's head size (looked too small on a stylized body, 2026-12-13)
+            rc, log = run_blender(cfg, P, "body_fit", "bl_body_fit.py", [P["mh"], "" if hs == "fit" else str(1.0 if hs is None else hs)], {}, None, dry)
             fit_file = Path(P["mh"]) / "body_fit.json"
             if not dry:
                 fit = json.loads(fit_file.read_text(encoding="utf-8")) if fit_file.is_file() else {}
