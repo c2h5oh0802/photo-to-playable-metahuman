@@ -46,6 +46,21 @@ try:
         try: ok = inst.set_single_slot_selection(slot, key)  # replace the current item in the slot instead of stacking a second one
         except Exception as e: L(f"set_single_slot_selection: {e}"); ok = False
         L(f"groom {slot}: {item} key {key} selected {ok}")
+    # outfits: parametric clothing (Wardrobe Items, WI_*) that MetaHuman Creator resizes to this body (official pattern: example_add_clothing.py).
+    # A bare name is looked up in the Core Data clothing folder (e.g. "WI_DefaultGarment"); a full /Game/... path is used as is.
+    # The first outfit replaces whatever the slot held from an earlier run (the character asset is reused), the rest are added to it.
+    for n, item in enumerate(cfg.get("outfits", [])):
+        path = item if item.startswith("/") else f"/MetaHumanCharacter/Optional/Clothing/{item}.{item}"
+        wi = unreal.load_asset(path)
+        if wi is None: raise RuntimeError(f"outfit not found: {path}")
+        coll = ch.internal_collection
+        key = coll.try_add_item_from_wardrobe_item("Outfits", wi)
+        if n == 0:
+            coll.default_instance.set_single_slot_selection("Outfits", key); ok = True
+        else:
+            ok = coll.default_instance.try_add_slot_selection(unreal.MetaHumanPipelineSlotSelection(slot_name="Outfits", selected_item=key))
+        L(f"outfit: {path} key {key} selected {ok}")
+    L(f"outfit slot selections: {[str(d) for d in ch.internal_collection.default_instance.get_slot_selection_data()]}")
     if not sub.try_add_object_to_edit(ch): raise RuntimeError("cannot edit")
     try:
         ch.set_editor_property("preview_material_type", unreal.MetaHumanCharacterSkinPreviewMaterial.EDITABLE)

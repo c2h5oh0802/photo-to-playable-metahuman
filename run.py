@@ -7,6 +7,7 @@
   python run.py config.json --resume           skip stages that already finished ok
   python run.py config.json --dry-run          print the commands only
   python run.py config.json --groom-thumbs     export Epic's beard / mustache thumbnails to <work>/groom_thumbs/ (to pick grooms.beard / mustache); runs no stage
+  python run.py config.json --motion-shots     after the playable stage: 33 torso pictures in fixed animation frames to <work>/shots_motion/ (garment poke-through check)
 
 Stages (Blender = bpy script, UE = headless editor python):
   prep      Blender  decimate the head OBJ                          measure   Blender  crown / chin height
@@ -33,7 +34,8 @@ import mhp_common as C
 
 STAGES = ["prep", "measure", "export", "conform", "rig", "look", "build", "hair", "retarget", "nocr", "headscale", "playable", "verify", "snapshot"]
 DEFAULT_TIMEOUT_MIN = {"prep": 10, "measure": 5, "export": 10, "conform": 20, "rig": 30, "build": 45,
-                       "look": 10, "hair": 30, "retarget": 20, "nocr": 10, "headscale": 10, "playable": 15, "verify": 10, "snapshot": 10}
+                       "look": 10, "hair": 30, "retarget": 20, "nocr": 10, "headscale": 10, "playable": 15, "verify": 10, "snapshot": 10,
+                       "motion_shots": 30}
 MIN_FREE_GB = 10
 TEMPLATE_FILES = ["Content/Characters/Mannequins/Meshes/SKM_Manny_Simple.uasset", "Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset",
                   "Content/ThirdPerson/Blueprints/BP_ThirdPersonGameMode.uasset"]
@@ -285,13 +287,15 @@ def main():
     ap.add_argument("--to", dest="last", choices=STAGES)
     ap.add_argument("--only", choices=STAGES)
     ap.add_argument("--groom-thumbs", action="store_true", help="export Epic's beard / mustache thumbnails to <work>/groom_thumbs/ and stop")
+    ap.add_argument("--motion-shots", action="store_true", help="after the playable stage: pictures in fixed animation frames to <work>/shots_motion/ and stop")
     a = ap.parse_args()
 
     cfg, P, resolved = resolve_config(a.config)
-    if a.groom_thumbs:
-        good, msg, _ = run_ue_script(cfg, P, "ue_groom_thumbs", resolved, a.dry_run, "snapshot")
-        print(("ok: " if good else "FAILED: ") + msg)
-        sys.exit(0 if good else 1)
+    for flag, stem, stage in ((a.groom_thumbs, "ue_groom_thumbs", "snapshot"), (a.motion_shots, "ue_motion_shots", "motion_shots")):
+        if flag:
+            good, msg, _ = run_ue_script(cfg, P, stem, resolved, a.dry_run, stage)
+            print(("ok: " if good else "FAILED: ") + msg)
+            sys.exit(0 if good else 1)
     first, last = (a.only, a.only) if a.only else (a.first or STAGES[0], a.last or STAGES[-1])
     todo = STAGES[STAGES.index(first):STAGES.index(last) + 1]
     print(f"character {P['name']}  ->  {P['char_path']}  (work: {P['work']})")

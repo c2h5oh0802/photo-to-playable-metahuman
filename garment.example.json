@@ -1,0 +1,28 @@
+{
+  "name": "TechJacket",
+  "asset_root": "/Game/Garments",
+  "paths": {
+    "ue_editor": "C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe",
+    "ue_project": "C:/Projects/MyGame/MyGame.uproject",
+    "blender": "C:/Program Files/Blender Foundation/Blender 4.3/blender.exe",
+    "work_dir": "work"
+  },
+  "input": {
+    "glb": "C:/path/to/garment_from_tripo.glb"
+  },
+  "place": {
+    "width_m": 0.956,
+    "top_z": 1.5316,
+    "center_x": 0.0,
+    "rot_z_deg": 0,
+    "y_search": [-0.12, 0.12, 0.004],
+    "_comment": "Rigid placement on bodyShapeB (1.70 m tall, faces -Y in Blender). width_m = full garment width, sleeve end to sleeve end, in metres; top_z = collar top above the floor. Read both from a picture of the garment worn by a full-height figure (pixels / figure height x 1.70), then check place/fit_front.png and fit_side.png and adjust. rot_z_deg turns the garment about the vertical axis first (180 if it comes in backwards). y_search = front/back offsets tried. The values here are the ones used for the cropped techwear jacket in docs/garments.md."
+  },
+  "refine": {
+    "clear_m": 0.004,
+    "radius_m": 0.04,
+    "cuff_past_wrist_m": 0.015,
+    "strip_inner": true,
+    "_comment": "clear_m = minimum distance kept between garment and skin; radius_m = how far a push-out spreads over the garment; cuff_past_wrist_m = sleeve end past the wrist; strip_inner = delete the inner wall of the generated closed shell (single-layer garment)."
+  }
+}
