@@ -35,6 +35,10 @@ Copy `config.example.json`, set `name`, `paths` and `input.obj` (the bald head O
 
 Stages: `prep, measure, export` (Blender), `conform, rig, look, build, hair, retarget, nocr, headscale, playable, verify, snapshot` (headless UE). One editor session per script; a project can only be opened by one Unreal Editor at a time, so close the editor on that project first.
 
+## Clothes (optional)
+
+`python garment.py garment.json` turns a generated garment GLB into a parametric outfit (fitted once on Epic's bodyShapeB, resized by MetaHuman Creator); its wardrobe item path goes into the character config's `outfits`, then `run.py --from build`, then `run.py --motion-shots` for 33 pictures in motion. Read `docs/garments.md` first and tell the user: no cloth simulation (the garment follows the skeleton), the garment keeps the thickness the generator gave it (a padded jacket bulges at the shoulders when the arm swings back), and only one jacket has been tested. Show the user the `place` and `refine` pictures before the UE stage, and the motion pictures at the end.
+
 ## Facial hair
 
 1. **Stage 0: remove the beard in the image, before the 3D head is made.** A beard in the image would be modeled as face surface. Prompt A in `docs/stage0_tripo_images.md` already asks for that; the jaw under a full beard is the image model's guess and cannot be checked.

@@ -104,6 +104,7 @@ Windows; Python 3.8+ (standard library only); Blender 4.3; Unreal Engine 5.8 wit
 Everything here is off by default. The bottom row of the pictures above uses none of it.
 
 - **Your own hair.** The default is Epic's stock hair. If you made a groom yourself (for example with AnyHair), the `hair` stage can import it; the placement numbers have to be tuned by eye. [docs/optional_custom_hair.md](docs/optional_custom_hair.md)
+- **Your own clothes.** `garment.py` turns a generated garment model (for example a Tripo GLB) into a MetaHuman parametric outfit that resizes to each character's body; put it in the config's `outfits`. No cloth simulation: the garment follows the skeleton. Tested with one jacket on two characters. [docs/garments.md](docs/garments.md)
 - **Head scale.** `play.head_scale_pct` scales the head bone in the animation Blueprint (the top row uses 92).
 - **Skin and makeup from an image generator.** Not included, no code. The scripts use Epic's own skin and makeup settings. [docs/skin_repaint_notes.md](docs/skin_repaint_notes.md) is a field report of repainting the face texture with Google Flow, and what went wrong.
 
