@@ -124,6 +124,17 @@ Tested end to end on two heads, one female and one male.
 - Likeness is good for the face features. The head is about 12% narrower than the photo on the male test head; that comes from the Tripo model, not from the MetaHuman fit.
 - Eye, skin, eyebrow and hair color are read from the photo by the `look` stage (tested on one portrait).
 
+## Star history
+
+<a href="https://star-history.com/#c2h5oh0802/photo-to-playable-metahuman&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=c2h5oh0802/photo-to-playable-metahuman&type=Date&theme=dark" />
+    <img alt="GitHub star history of photo-to-playable-metahuman" src="https://api.star-history.com/svg?repos=c2h5oh0802/photo-to-playable-metahuman&type=Date" width="600" />
+  </picture>
+</a>
+
+The chart is an image loaded from star-history.com when the page opens; it is not stored in this repository.
+
 ## Rights
 
 This is an independent project. It is not made, endorsed or supported by Epic Games or Tripo. MetaHuman and Unreal Engine are trademarks of Epic Games; Tripo is a trademark of its owner. The names are used only to say what the scripts work with.
