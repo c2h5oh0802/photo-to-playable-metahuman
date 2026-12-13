@@ -74,6 +74,17 @@ The scripted stages took about 13 minutes with stock hair and about 16 minutes w
 
 `python run.py config.json --from rig` starts at a stage, `--resume` skips finished ones, `--dry-run` only prints the commands.
 
+## Edit the result in MetaHuman Creator
+
+The pipeline runs Unreal in the background, so you never see the editor. The result is still an ordinary MetaHuman Character asset, not a locked export. Open your project in Unreal and double-click the character (path printed at the end of the run) to open it in MetaHuman Creator, where you can:
+
+- preview it under the editor's studio lighting presets,
+- adjust face and body details by hand,
+- swap the hair, eyebrows, eyelashes, beard and other grooms for any of Epic's stock assets,
+- change skin tone and makeup.
+
+To use an edited character as the starting point of a new run, see `conform.from_character` in `SKILL.md`.
+
 ## Facial hair
 
 ![The same person, same light, in the MetaHuman editor view: no beard, the closest stock beard picked by AI, and the same beard with thicker strands](docs/img/facial_hair.jpg)
