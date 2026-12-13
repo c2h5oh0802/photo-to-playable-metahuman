@@ -155,9 +155,13 @@ try:
         for y in range(int(cy - hw), int(cy + hw) + 1):
             for x in range(int(cx - hw), int(cx + hw) + 1): skin_px.append(ims.at(x, y))
     skin = med_rgb(skin_px)
+    scale = (cfg.get("look") or {}).get("skin_scale")    # [r, g, b]: for a head texture that still carries the photo's lighting (not delit)
+    lit = skin
+    if scale: skin = tuple(min(255.0, c * k) for c, k in zip(skin, scale))
     pal_s = palette("/MetaHumanCharacter/Textures/T_Skin_Bar_Color_Picker", "skin")
     su, sv, sd, sc = nearest_uv(pal_s, skin)
     out["skin"] = {"skin_u": su, "skin_v": sv, "source": skin_from, "sampled_rgb": [round(x) for x in skin], "picker_rgb": list(sc), "de": sd}
+    if scale: out["skin"]["rgb_before_skin_scale"] = [round(x) for x in lit]
     L(f"iris {[round(x) for x in iris1]} -> u,v {u1},{v1} (picker {c1}, dE {d1}); skin from {skin_from} {[round(x) for x in skin]} -> u,v {su},{sv} (picker {sc}, dE {sd})")
     # ---------- eyebrows from the clean image
     sk_l = luma(med_rgb([im.at(E['l']['cx'], E['l']['bot'] + 1.0 * ew), im.at(E['r']['cx'], E['r']['bot'] + 1.0 * ew)])); dark = []; cols = {}
