@@ -357,7 +357,7 @@ def main():
             sys.exit(1)
     print(f"done in {round(time.time() - t_all, 1)}s" + (f"; playable Blueprint: {P['playable_bp']}, level: {P['level']}" if "playable" in todo else ""))
     print(f"tip: the result can still be edited. Open the project in Unreal and double-click {P['char_path']} to open MetaHuman Creator:"
-          " lighting preview, face and body details, stock hair, eyebrows and eyelashes, skin tone and makeup.")
+          " lighting preview, stock hair, eyebrows and eyelashes, skin tone and makeup (reshaping face or body needs Remove Rig first).")
 
 
 if __name__ == "__main__":

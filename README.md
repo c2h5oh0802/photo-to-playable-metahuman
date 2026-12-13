@@ -79,9 +79,9 @@ The scripted stages took about 13 minutes with stock hair and about 16 minutes w
 The pipeline runs Unreal in the background, so you never see the editor. The result is still an ordinary MetaHuman Character asset, not a locked export. Open your project in Unreal and double-click the character (path printed at the end of the run) to open it in MetaHuman Creator, where you can:
 
 - preview it under the editor's studio lighting presets,
-- adjust face and body details by hand,
 - swap the hair, eyebrows, eyelashes, beard and other grooms for any of Epic's stock assets,
-- change skin tone and makeup.
+- change skin tone and makeup,
+- reshape the face or body: the character is rigged, so Creator locks presets and modelling until you click **Remove Rig**; after editing, rig it again with **Create Full Rig** (Epic's cloud service; this round trip has not been tested here).
 
 To use an edited character as the starting point of a new run, see `conform.from_character` in `SKILL.md`.
 
