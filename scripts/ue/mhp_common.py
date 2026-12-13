@@ -64,6 +64,24 @@ def resolve_makeup(cfg):
     return "none" if mf is not None and float(mf) < 0 else "natural"
 
 
+def outward_winding(verts, idx):
+    """Triangle indices with MetaHuman's winding, and the signed volume (cm^3) they had. In UE the MetaHuman head, SK_Body and
+    SK_Complete all have a negative signed volume (checked 2026-12-13). A mesh with the other winding (e.g. mirrored on export) has
+    inward normals: the conform then reports success but the body comes out broken (arms apart from the torso, holes in clothes),
+    so every triangle is reversed. verts: objects with .x .y .z; idx: flat list, 3 per triangle."""
+    s = 0.0
+    for j in range(0, len(idx) - 2, 3):
+        a, b, c = verts[idx[j]], verts[idx[j + 1]], verts[idx[j + 2]]
+        s += a.x * (b.y * c.z - b.z * c.y) - a.y * (b.x * c.z - b.z * c.x) + a.z * (b.x * c.y - b.y * c.x)
+    s /= 6.0
+    if s <= 0:
+        return list(idx), s
+    out = []
+    for j in range(0, len(idx) - 2, 3):
+        out += [idx[j], idx[j + 2], idx[j + 1]]
+    return out, s
+
+
 def class_path(asset_path):
     """'/Game/X/BP_A' -> '/Game/X/BP_A.BP_A_C' (what unreal.load_class wants)"""
     return f"{asset_path}.{asset_path.rsplit('/', 1)[1]}_C"

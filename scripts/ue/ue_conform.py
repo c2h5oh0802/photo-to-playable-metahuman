@@ -72,6 +72,9 @@ try:
             tm = unreal.load_asset(BM)
             if tm is None: raise RuntimeError(f"conform.body_mesh not found: {BM}")
             bv, bi, *_ = sub.get_mesh_data_for_conforming(tm)
+            bi, vol = C.outward_winding(bv, list(bi))
+            S.info["body_winding"] = {"signed_volume_cm3": round(vol), "flipped": vol > 0}
+            L(f"body mesh signed volume {vol:.0f} cm3" + (": inward normals, every triangle reversed" if vol > 0 else ""))
             cut = float(fit["cut_z_ue"]); keep = [v.z < cut for v in bv]; remap, nbv, nbi = {}, [], []
             for i, k in enumerate(keep):
                 if k: remap[i] = len(nbv); nbv.append(bv[i])
