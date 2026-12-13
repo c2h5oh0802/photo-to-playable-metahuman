@@ -33,8 +33,10 @@ try:
     G = "/MetaHumanCharacter/Optional/Grooms/Bindings/"
     # slot name (config key) -> wardrobe folder; slot names read from collection.get_slot_names() in 5.8: Hair, Eyebrows, Beard, Mustache, Eyelashes, Peachfuzz
     FOLDER = {"Eyebrows": "Eyebrows", "Eyelashes": "Eyelashes", "Hair": "Hair", "Beard": "Beards", "Mustache": "Mustaches", "Peachfuzz": "Peachfuzz"}
-    for slot, item in (("Eyebrows", gr.get("eyebrows", "")), ("Eyelashes", gr.get("eyelashes", "")), ("Hair", gr.get("hair", "")),
-                       ("Beard", gr.get("beard", "")), ("Mustache", gr.get("mustache", "")), ("Peachfuzz", gr.get("peachfuzz", ""))):
+    KEEP = bool((cfg.get("conform") or {}).get("from_character"))  # the user's own character: leave its grooms, eyes, makeup and skin
+    if KEEP: L("conform.from_character: grooms, eyes, makeup and skin kept as the user set them")
+    for slot, item in (() if KEEP else (("Eyebrows", gr.get("eyebrows", "")), ("Eyelashes", gr.get("eyelashes", "")), ("Hair", gr.get("hair", "")),
+                       ("Beard", gr.get("beard", "")), ("Mustache", gr.get("mustache", "")), ("Peachfuzz", gr.get("peachfuzz", "")))):
         if not item: continue
         coll = ch.internal_collection; inst = coll.default_instance
         wi = unreal.load_asset(f"{G}{FOLDER[slot]}/{item}.{item}")
@@ -63,7 +65,7 @@ try:
     L(f"outfit slot selections: {[str(d) for d in ch.internal_collection.default_instance.get_slot_selection_data()]}")
     if not sub.try_add_object_to_edit(ch): raise RuntimeError("cannot edit")
     try:
-        ch.set_editor_property("preview_material_type", unreal.MetaHumanCharacterSkinPreviewMaterial.EDITABLE)
+        if not KEEP: ch.set_editor_property("preview_material_type", unreal.MetaHumanCharacterSkinPreviewMaterial.EDITABLE)
         ss = unreal.MetaHumanCharacterSkinSettings(); ss.skin.u = LK["skin_u"]; ss.skin.v = LK["skin_v"]
         es = ch.get_editor_property("eyes_settings")
         for eye in (es.eye_left, es.eye_right):
@@ -73,7 +75,7 @@ try:
             eye.iris.limbal_ring_color = unreal.LinearColor(0.03, 0.04, 0.04, 1.0); eye.iris.limbal_ring_size = LK["limbal"]; eye.iris.limbal_ring_softness = 0.15
             eye.pupil.dilation = 0.85; eye.cornea.size = LK["cornea"]
             if LK["vascularity"] is not None: eye.sclera.vascularity_intensity = LK["vascularity"]  # red veins in the sclera
-        sub.commit_eyes_settings(ch, es); L("natural eyes committed")
+        if not KEEP: sub.commit_eyes_settings(ch, es); L("natural eyes committed")
         ms = unreal.MetaHumanCharacterMakeupSettings()
         if LK["makeup"] == "natural":  # the look of the female test head: foundation, thin liner, blush, soft pink lips (set below)
             ms.foundation.apply_foundation = True; ms.foundation.color = unreal.LinearColor(0.80, 0.55, 0.48, 1.0); ms.foundation.intensity = 0.25; ms.foundation.concealer = 0.4; ms.foundation.roughness = 0.5
@@ -84,8 +86,8 @@ try:
             ms.lips.type = unreal.MetaHumanCharacterLipsMakeupType.NATURAL; ms.lips.color = unreal.LinearColor(*LK["lip_color"], 1.0); ms.lips.opacity = LK["lip_opacity"]; ms.lips.roughness = LK["lip_rough"]; ms.lips.metalness = 0.0
         elif LK["makeup"] != "none":  # "none" keeps Epic's default settings: no foundation, no eye, blush or lip makeup
             raise RuntimeError(f'look.makeup must be "natural" or "none", got {LK["makeup"]!r}')
-        sub.commit_makeup_settings(ch, ms); L(f"makeup committed ({LK['makeup']}): eyes {ms.eyes.type} lips {ms.lips.type} blush {ms.blush.type} skin u={ss.skin.u} v={ss.skin.v}")
-        t0 = time.time(); sub.commit_skin_settings(ch, ss); L(f"skin committed u={ss.skin.u} v={ss.skin.v} in {time.time()-t0:.1f}s")
+        if not KEEP: sub.commit_makeup_settings(ch, ms); L(f"makeup committed ({LK['makeup']}): eyes {ms.eyes.type} lips {ms.lips.type} blush {ms.blush.type} skin u={ss.skin.u} v={ss.skin.v}")
+        if not KEEP: t0 = time.time(); sub.commit_skin_settings(ch, ss); L(f"skin committed u={ss.skin.u} v={ss.skin.v} in {time.time()-t0:.1f}s")
         tr = unreal.MetaHumanCharacterTextureRequestParams(); tr.blocking = True; tr.report_progress = False
         t0 = time.time(); r = sub.request_texture_sources(ch, tr); L(f"textures returned {r} in {time.time()-t0:.1f}s")
         unreal.EditorAssetLibrary.save_asset(CHAR, only_if_is_dirty=False)

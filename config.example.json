@@ -17,9 +17,10 @@
     "chin_z": null
   },
   "conform": {
-    "_comment": "body_mesh: UE path of a full-body mesh in the project (any topology, A pose, no clothes), e.g. /Game/Sample/Meshes/SK_Complete.SK_Complete; the head is placed on its neck and both are fitted together. body_head_scale: null or 1.0 = the head keeps its own size, 'fit' = it takes the body mesh's head size (on a stylized body the head came out at 0.80 and looked too small), another number = that scale. body_estimate_joints (default false) turns on Epic's estimate-joints-from-mesh: on a Fab body it stretched the fingers in motion. body_constraints are applied after either.",
+    "_comment": "body_mesh: UE path of a full-body mesh in the project (any topology, A pose, no clothes), e.g. /Game/Sample/Meshes/SK_Complete.SK_Complete; the head is placed on its neck and both are fitted together. body_head_scale: null or 1.0 = the head keeps its own size, 'fit' = it takes the body mesh's head size (on a stylized body the head came out at 0.80 and looked too small), another number = that scale. body_estimate_joints (default false) turns on Epic's estimate-joints-from-mesh: on a Fab body it stretched the fingers in motion. from_character: UE path of a MetaHuman Character you edited in MetaHuman Creator (e.g. /Game/MyChars/MHC_Me); a copy of it is fitted instead of a new character, so its face, skin, eyes, makeup, grooms and clothes stay; with body_mesh it gets that body. input.obj / prep_blend are then not used. body_constraints are applied after either.",
     "body_mesh": null,
     "body_head_scale": null,
+    "from_character": null,
     "body_constraints": null
   },
   "rig": {

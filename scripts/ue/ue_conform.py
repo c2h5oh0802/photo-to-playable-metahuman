@@ -7,6 +7,8 @@ Measured 2026-12-13: Body Only after the head fit resets the head to Epic's defa
 re-estimates the body; one Head And Body solve kept the face (0.9 mm median from the head-only fit) and took the body's chest, waist and hips.
 conform.body_estimate_joints (default false): Epic's estimate-joints-from-mesh. On (2026-12-13, Fab Free Casual Girl) the fingers stretched into long strands in
 every motion shot; off, the hands were normal.
+Config conform.from_character (optional): UE path of a MetaHumanCharacter edited in MetaHuman Creator; a copy of it is fitted (to the head
+ue_char_head.py exported from it) instead of a new character, so its skin, eyes, makeup, grooms and clothes stay (ue_build.py leaves them).
 Config conform.body_constraints (optional, name -> value, applied after the head solve) sets the body shape, e.g. {"Masculine/Feminine": -1.5, "Height": 178} for a male."""
 import unreal, json, os, sys, traceback
 sys.path.insert(0, os.environ["MHP_SCRIPTS"])
@@ -48,8 +50,12 @@ try:
     path = f"{PKG}/{NAME}"
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         unreal.EditorAssetLibrary.delete_asset(path)
-    ch = tools.create_asset(asset_name=NAME, package_path=PKG, asset_class=unreal.MetaHumanCharacter,
-                            factory=unreal.new_object(type=unreal.MetaHumanCharacterFactoryNew))
+    FROM = (cfg.get("conform") or {}).get("from_character")
+    if FROM:  # keep the user's skin, eyes, makeup, grooms and clothes: fit a copy of their character (ue_char_head.py exported its head)
+        ch = unreal.EditorAssetLibrary.duplicate_asset(FROM, path)
+    else:
+        ch = tools.create_asset(asset_name=NAME, package_path=PKG, asset_class=unreal.MetaHumanCharacter,
+                                factory=unreal.new_object(type=unreal.MetaHumanCharacterFactoryNew))
     L(f"character {ch}")
     if not sub.try_add_object_to_edit(ch):
         raise RuntimeError("cannot edit character")
