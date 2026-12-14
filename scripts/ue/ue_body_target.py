@@ -23,7 +23,7 @@ try:
     S.info = {"asset": path, "glb": out, "bytes": os.path.getsize(out) if os.path.isfile(out) else 0}
     if isinstance(a, unreal.StaticMesh) and a.get_editor_property("nanite_settings").enabled:
         # measured 2026-12-14: with Nanite on, the glTF export holds only the coarse fallback mesh (10,654 of the body's triangles), which
-        # places the head less precisely and leaves conform.body_detail little to transfer. glTF import turns Nanite on by default.
+        # is then what the head placement and the solve see. glTF import turns Nanite on by default.
         S.info["warning"] = "Nanite is on for the body mesh: the export is its coarse fallback mesh. Turn Nanite off on the asset."
         L("WARNING " + S.info["warning"])
     S.ok = bool(ok) and S.info["bytes"] > 1000

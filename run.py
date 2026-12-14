@@ -36,7 +36,7 @@ import mhp_common as C
 
 STAGES = ["prep", "measure", "export", "conform", "rig", "look", "build", "hair", "retarget", "nocr", "headscale", "playable", "verify", "snapshot"]
 DEFAULT_TIMEOUT_MIN = {"prep": 10, "measure": 5, "export": 10, "conform": 20, "rig": 30, "build": 45,
-                       "look": 10, "hair": 30, "retarget": 20, "body_fit": 10, "body_detail": 10, "char_head": 10, "nocr": 10, "headscale": 10, "playable": 15, "verify": 10, "snapshot": 10,
+                       "look": 10, "hair": 30, "retarget": 20, "body_fit": 10, "char_head": 10, "nocr": 10, "headscale": 10, "playable": 15, "verify": 10, "snapshot": 10,
                        "motion_shots": 30}
 MIN_FREE_GB = 10
 TEMPLATE_FILES = ["Content/Characters/Mannequins/Meshes/SKM_Manny_Simple.uasset", "Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset",
@@ -296,20 +296,6 @@ def make_ue_stage(stage):
                 msgs.append(f"body_fit: scale {fit['scale']}, closest {fit['closest_mm_median']} mm, cut at z {fit['cut_z_ue']}")
         for stem in ue_scripts(stage, P):
             good, msg, log = run_ue_script(cfg, P, stem, resolved, dry, stage)
-            msgs.append(msg)
-            if not good:
-                return False, msg, log
-        if stage == "conform" and bm and (cfg.get("conform") or {}).get("body_detail"):
-            # bring the body mesh's muscle detail onto the conformed body (Blender), then set it on the character before rigging (UE)
-            rc, log = run_blender(cfg, P, "body_detail", "bl_body_detail.py", [P["mh"]], {}, None, dry)
-            df = Path(P["mh"]) / "body_detail.json"
-            if not dry:
-                det = json.loads(df.read_text(encoding="utf-8")) if df.is_file() else {}
-                if rc != 0 or not det.get("ok"):
-                    return False, f"body_detail: Blender exit {rc}, {det.get('error') or 'no body_detail.json'}", log
-                msgs.append(f"body_detail: hits {det['hit_fraction']}, offset p90 {det['offset_mm']['p90']} mm, "
-                            f"to source {det['to_source_median_mm']['before']} -> {det['to_source_median_mm']['after']} mm")
-            good, msg, log = run_ue_script(cfg, P, "ue_body_detail", resolved, dry, stage)
             msgs.append(msg)
             if not good:
                 return False, msg, log
