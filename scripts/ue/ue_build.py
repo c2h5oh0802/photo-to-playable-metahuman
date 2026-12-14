@@ -14,7 +14,7 @@ gr = cfg.get("grooms", {"eyebrows": "WI_Eyebrows_M_SlightArch", "eyelashes": "WI
 # defaults = the "natural" look of the lab character #75n (values of run_75n.sh build)
 LK = dict(makeup="auto", skin_u=0.40, skin_v=0.47, iris_u=0.30, iris_v=0.95, iris2_u=0.42, iris2_v=0.78, iris_sat=1.0, limbal=0.82, cornea=0.18, vascularity=0.15,
           eye_makeup="THIN_LINER", eye_color=[0.010, 0.007, 0.006], eye_opacity=1.0,
-          blush=0.5, lip_color=[0.38, 0.125, 0.125], lip_opacity=0.7, lip_rough=0.2)
+          blush=0.5, lip_color=[0.38, 0.125, 0.125], lip_opacity=0.7, lip_rough=0.2, top_underwear=True)
 # precedence: built-in defaults < values read from the photo by the look stage (<work>/look.json) < values set in the config
 AUTO = {}
 _lj = f"{P['work']}/look.json"
@@ -67,6 +67,7 @@ try:
     try:
         if not KEEP: ch.set_editor_property("preview_material_type", unreal.MetaHumanCharacterSkinPreviewMaterial.EDITABLE)
         ss = unreal.MetaHumanCharacterSkinSettings(); ss.skin.u = LK["skin_u"]; ss.skin.v = LK["skin_v"]
+        ss.skin.show_top_underwear = bool(LK["top_underwear"])  # False: no tank top painted on the body skin
         es = ch.get_editor_property("eyes_settings")
         for eye in (es.eye_left, es.eye_right):
             eye.iris.primary_color_u = LK["iris_u"]; eye.iris.primary_color_v = LK["iris_v"]
@@ -87,7 +88,7 @@ try:
         elif LK["makeup"] != "none":  # "none" keeps Epic's default settings: no foundation, no eye, blush or lip makeup
             raise RuntimeError(f'look.makeup must be "natural" or "none", got {LK["makeup"]!r}')
         if not KEEP: sub.commit_makeup_settings(ch, ms); L(f"makeup committed ({LK['makeup']}): eyes {ms.eyes.type} lips {ms.lips.type} blush {ms.blush.type} skin u={ss.skin.u} v={ss.skin.v}")
-        if not KEEP: t0 = time.time(); sub.commit_skin_settings(ch, ss); L(f"skin committed u={ss.skin.u} v={ss.skin.v} in {time.time()-t0:.1f}s")
+        if not KEEP: t0 = time.time(); sub.commit_skin_settings(ch, ss); L(f"skin committed u={ss.skin.u} v={ss.skin.v} top_underwear={ss.skin.show_top_underwear} in {time.time()-t0:.1f}s")
         tr = unreal.MetaHumanCharacterTextureRequestParams(); tr.blocking = True; tr.report_progress = False
         t0 = time.time(); r = sub.request_texture_sources(ch, tr); L(f"textures returned {r} in {time.time()-t0:.1f}s")
         unreal.EditorAssetLibrary.save_asset(CHAR, only_if_is_dirty=False)
