@@ -140,6 +140,25 @@ try:
                 L("geometry export called")
             except Exception as e:
                 L(f"geometry export failed: {e}")
+            if BM and (cfg.get("conform") or {}).get("body_detail"):
+                # conform.body_detail: hand the conformed body to bl_body_detail.py (glTF) with its vertices in MetaHuman order
+                skm = unreal.load_asset(f"{PKG}/{NAME}_Body")
+                if skm is None: raise RuntimeError(f"body_detail: no exported body {PKG}/{NAME}_Body")
+                t = unreal.AssetExportTask(); t.object = skm; t.filename = os.path.join(D, "mh_body.glb")
+                t.automated = True; t.prompt = False; t.replace_identical = True; t.exporter = unreal.GLTFSkeletalMeshExporter()
+                o = unreal.GLTFExportOptions(); o.default_level_of_detail = 0; o.bake_material_inputs = unreal.GLTFMaterialBakeMode.DISABLED
+                o.export_morph_targets = False; o.export_animation_sequences = False; t.options = o
+                if not unreal.Exporter.run_asset_export_task(t): raise RuntimeError("body_detail: glTF export of the body failed")
+                out = sub.get_mesh_for_body_conforming_from_template(ch, skm, None, False)
+                bv = out[1] if isinstance(out, tuple) else out
+                json.dump([[p.x, p.y, p.z] for p in bv], open(os.path.join(D, "mh_body_verts.json"), "w"))
+                jcode, jt, jr = sub.get_joints_for_body_conforming_from_template(skm)  # ue_body_detail.py puts this skeleton back
+                if jcode != unreal.ImportErrorCode.SUCCESS: raise RuntimeError(f"body_detail: reading the body joints failed: {jcode}")
+                json.dump({"translations": [[p.x, p.y, p.z] for p in jt], "rotations": [[p.x, p.y, p.z] for p in jr]},
+                          open(os.path.join(D, "mh_body_joints.json"), "w"))
+                S.info["body_detail_export_verts"] = len(bv)
+                L(f"body exported for body_detail: {len(bv)} verts")
+                if len(bv) < 1000: raise RuntimeError("body_detail: body vertices not read")
     finally:
         if sub.is_object_added_for_editing(ch):
             sub.remove_object_to_edit(ch)
